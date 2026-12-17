@@ -12,6 +12,14 @@ namespace oshtro::gui
 {
 using namespace palette;
 
+namespace
+{
+juce::Rectangle<float> toF (const layout::Rect& r)
+{
+    return { static_cast<float> (r.x), static_cast<float> (r.y), static_cast<float> (r.w), static_cast<float> (r.h) };
+}
+} // namespace
+
 PanelBackground::PanelBackground()
 {
     setInterceptsMouseClicks (false, false);
@@ -121,7 +129,7 @@ void PanelBackground::paint (juce::Graphics& g)
 
     // ---- brand plate (original emblem: sine inside a hexagon)
     {
-        const auto b = L.brandPlate.toFloat();
+        const auto b = toF (L.brandPlate);
         const auto emblem = juce::Rectangle<float> (40.0f, 40.0f).withCentre ({ b.getX() + 22.0f, b.getCentreY() });
         juce::Path hex;
         for (int i = 0; i < 6; ++i)
@@ -163,7 +171,7 @@ void PanelBackground::paint (juce::Graphics& g)
     // ---- header captions
     g.setFont (OshtroLookAndFeel::legendFont (8.5f));
     g.setColour (legend);
-    g.drawText ("MIDI", L.midiLamp.toFloat().translated (0.0f, 22.0f).withHeight (10.0f).expanded (8.0f, 0.0f),
+    g.drawText ("MIDI", toF (L.midiLamp).translated (0.0f, 22.0f).withHeight (10.0f).expanded (8.0f, 0.0f),
                 juce::Justification::centred, false);
 
     // ---- engraved horizontal dividers
@@ -178,7 +186,7 @@ void PanelBackground::paint (juce::Graphics& g)
     // ---- sections
     for (const auto& s : L.sections)
     {
-        const auto r = s.bounds.toFloat();
+        const auto r = toF (s.bounds);
         if (s.title == "LAYER")
         {
             // recessed selector column

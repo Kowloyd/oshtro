@@ -301,7 +301,7 @@ void FrontPanel::savePresetDialog()
 void FrontPanel::renamePresetDialog()
 {
     if (proc.isCurrentPresetFactory() || proc.getCurrentPresetIndex() < 0) { showError ("Factory presets cannot be renamed."); return; }
-    auto w = std::make_unique<juce::AlertWindow> ("RENAME PRESET", {}, juce::MessageBoxIconType::NoIcon, this);
+    auto w = std::make_unique<juce::AlertWindow> ("RENAME PRESET", juce::String(), juce::MessageBoxIconType::NoIcon, this);
     w->setLookAndFeel (&getLookAndFeel());
     w->addTextEditor ("name", proc.getCurrentPresetName(), "New name");
     w->addButton ("RENAME", 1, juce::KeyPress (juce::KeyPress::returnKey));
