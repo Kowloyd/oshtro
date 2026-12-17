@@ -8,10 +8,10 @@ Kod jezgra se kompajlira bez ijednog upozorenja uz `-Wall -Wextra -Wpedantic -Ws
 Kompletan log sa izmjerenim vrijednostima: [`test_log.txt`](test_log.txt).
 Zvučni dokaz: `factory_presets_demo.wav` (svih 12 fabričkih preseta, generisano testom).
 
-> **Važno — šta NIJE provjereno u ovoj sesiji:** JUCE sloj (`Source/Plugin`, `Source/GUI` osim
-> `LayoutSpec`) nije kompajliran, jer okruženje nema mrežni pristup za preuzimanje JUCE-a. Kod je pisan
-> za JUCE 8.0.4 i pregledan ručno, ali prvi build (vidi `BUILDING.md`) mora potvrditi da se kompajlira
-> i da radi u hostu. Vizuelni izgled panela provjeren je preko preview rendera istog `LayoutSpec`-a.
+> **JUCE plugin (GitHub Actions):** kompajlira se na macOS (Universal AU + VST3 + Standalone),
+> Windows (VST3 + Standalone) i Linux (VST3 + Standalone). Apple `auval` validacija AU plugina:
+> **AU VALIDATION SUCCEEDED**, svih 119 parametara prolazi. Testovi jezgra prolaze i na sva tri sistema.
+> Još nije provjereno: rad u stvarnim DAW-ovima i izgled/zvuk na tvom računaru.
 
 ## Provjere iz specifikacije (§10) i dokazi
 

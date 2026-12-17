@@ -20,8 +20,11 @@ VintageKnob::Style styleFor (layout::ControlType t)
         case layout::ControlType::KnobLarge: return VintageKnob::Style::Large;
         case layout::ControlType::KnobSmall: return VintageKnob::Style::Small;
         case layout::ControlType::Selector:  return VintageKnob::Style::Selector;
-        default:                             return VintageKnob::Style::Medium;
+        case layout::ControlType::KnobMedium:
+        case layout::ControlType::ToggleButton:
+        case layout::ControlType::LayerSelect: break;
     }
+    return VintageKnob::Style::Medium;
 }
 
 juce::Rectangle<int> toJuce (const layout::Rect& r) { return { r.x, r.y, r.w, r.h }; }
