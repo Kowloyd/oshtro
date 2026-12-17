@@ -1,0 +1,84 @@
+# OSHTRO — continuous integration
+#  * core tests (no JUCE) on Linux, macOS and Windows
+#  * JUCE plugin builds: macOS (Universal AU + VST3 + Standalone, auval),
+#    Windows (VST3 + Standalone), Linux (VST3 + Standalone)
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    name: tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build-tests -DOSHTRO_BUILD_PLUGIN=OFF -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build-tests --config Release --parallel 4
+      - name: Run tests
+        working-directory: build-tests
+        run: ctest -C Release --output-on-failure
+
+  plugin:
+    name: plugin (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS
+            os: macos-latest
+            targets: OSHTRO_AU OSHTRO_VST3 OSHTRO_Standalone
+            extra: -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          - name: Windows
+            os: windows-latest
+            targets: OSHTRO_VST3 OSHTRO_Standalone
+            extra: ""
+          - name: Linux
+            os: ubuntu-latest
+            targets: OSHTRO_VST3 OSHTRO_Standalone
+            extra: ""
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libjack-jackd2-dev libfreetype-dev libfontconfig1-dev \
+            libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev \
+            libxrender-dev libgl1-mesa-dev
+
+      - name: Configure
+        shell: bash
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DOSHTRO_BUILD_TESTS=OFF ${{ matrix.extra }}
+
+      - name: Build
+        shell: bash
+        run: cmake --build build --config Release --parallel 4 --target ${{ matrix.targets }}
+
+      - name: Validate Audio Unit (auval)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R build/OSHTRO_artefacts/Release/AU/OSHTRO.component ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          auval -v aumu Os80 Oshr
+
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: OSHTRO-${{ matrix.name }}
+          path: |
+            build/OSHTRO_artefacts/Release/AU
+            build/OSHTRO_artefacts/Release/VST3
+            build/OSHTRO_artefacts/Release/Standalone
+          if-no-files-found: warn

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>OSHTRO — front panel preview</title>
+<style>html,body{margin:0;background:#2e3132;} canvas{display:block;}</style></head>
+<body><canvas id="panel"></canvas>
+<script>const LAYOUT = {"width": 1100, "height": 760, "header": {"x": 38, "y": 8, "w": 1024, "h": 58}, "brandPlate": {"x": 42, "y": 12, "w": 250, "h": 50}, "presetBar": {"x": 330, "y": 18, "w": 470, "h": 38}, "learnButton": {"x": 830, "y": 22, "w": 62, "h": 30}, "voiceMeter": {"x": 910, "y": 20, "w": 96, "h": 34}, "midiLamp": {"x": 1022, "y": 25, "w": 24, "h": 24}, "sections": [{"title": "LAYER", "perLayer": false, "bounds": {"x": 38, "y": 74, "w": 88, "h": 372}, "controls": [{"param": "", "type": "layerSelect", "label": "UPPER  I", "layer": 0, "bounds": {"x": 42, "y": 96, "w": 80, "h": 76}, "knob": {"x": 50, "y": 100, "w": 64, "h": 44}}, {"param": "u_on", "type": "toggle", "label": "I  ON", "layer": 0, "bounds": {"x": 42, "y": 170, "w": 80, "h": 76}, "knob": {"x": 62, "y": 180, "w": 40, "h": 24}, "name": "Upper On", "min": 0, "max": 1, "def": 1, "bipolar": false, "norm": [1, 1], "value": ["ON", "ON"], "choices": ["OFF", "ON"]}, {"param": "", "type": "layerSelect", "label": "LOWER  II", "layer": 1, "bounds": {"x": 42, "y": 262, "w": 80, "h": 76}, "knob": {"x": 50, "y": 266, "w": 64, "h": 44}}, {"param": "l_on", "type": "toggle", "label": "II  ON", "layer": 1, "bounds": {"x": 42, "y": 336, "w": 80, "h": 76}, "knob": {"x": 62, "y": 346, "w": 40, "h": 24}, "name": "Lower On", "min": 0, "max": 1, "def": 1, "bipolar": false, "norm": [1, 1], "value": ["ON", "ON"], "choices": ["OFF", "ON"]}]}, {"title": "OSCILLATOR", "perLayer": true, "bounds": {"x": 134, "y": 74, "w": 452, "h": 122}, "controls": [{"param": "u_feet", "type": "selector", "label": "FEET", "layer": -1, "bounds": {"x": 138, "y": 92, "w": 86, "h": 92}, "knob": {"x": 162, "y": 119, "w": 38, "h": 38}, "name": "Upper Feet", "min": 0, "max": 3, "def": 1, "bipolar": false, "norm": [0.333333, 0.333333], "value": ["8'", "8'"], "choices": ["16'", "8'", "4'", "2'"]}, {"param": "u_tune", "type": "knobM", "label": "TUNE", "layer": -1, "bounds": {"x": 224, "y": 92, "w": 66, "h": 92}, "knob": {"x": 236, "y": 117, "w": 42, "h": 42}, "name": "Upper Tune", "min": -12, "max": 12, "def": 0, "bipolar": true, "norm": [0.5, 0.5], "value": ["+0 st", "+0 st"], "choices": []}, {"param": "u_fine", "type": "knobS", "label": "FINE", "layer": -1, "bounds": {"x": 290, "y": 92, "w": 57, "h": 92}, "knob": {"x": 301, "y": 121, "w": 34, "h": 34}, "name": "Upper Fine", "min": -50, "max": 50, "def": 0, "bipolar": true, "norm": [0.5, 0.5], "value": ["+0.0 ct", "+0.0 ct"], "choices": []}, {"param": "u_drift", "type": "knobS", "label": "DRIFT", "layer": -1, "bounds": {"x": 346, "y": 92, "w": 57, "h": 92}, "knob": {"x": 357, "y": 121, "w": 34, "h": 34}, "name": "Upper Drift", "min": 0, "max": 1, "def": 0.25, "bipolar": false, "norm": [0.25, 0.25], "value": ["25 %", "25 %"], "choices": []}, {"param": "u_pw", "type": "knobM", "label": "PW", "layer": -1, "bounds": {"x": 403, "y": 92, "w": 66, "h": 92}, "knob": {"x": 415, "y": 117, "w": 42, "h": 42}, "name": "Upper Pulse Width", "min": 5, "max": 95, "def": 50, "bipolar": false, "norm": [0.5, 0.5], "value": ["50 %", "50 %"], "choices": []}, {"param": "u_pwm_rate", "type": "knobS", "label": "PWM RATE", "layer": -1, "bounds": {"x": 469, "y": 92, "w": 57, "h": 92}, "knob": {"x": 480, "y": 121, "w": 34, "h": 34}, "name": "Upper PWM Speed", "min": 0.05, "max": 20, "def": 4, "bipolar": false, "norm": [0.617091, 0.617091], "value": ["4.00 Hz", "4.00 Hz"], "choices": []}, {"param": "u_pwm_depth", "type": "knobS", "label": "PWM DEPTH", "layer": -1, "bounds": {"x": 525, "y": 92, "w": 57, "h": 92}, "knob": {"x": 536, "y": 121, "w": 34, "h": 34}, "name": "Upper PWM Depth", "min": 0, "max": 1, "def": 0, "bipolar": false, "norm": [0, 0], "value": ["0 %", "0 %"], "choices": []}]}, {"title": "WAVE MIXER", "perLayer": true, "bounds": {"x": 592, "y": 74, "w": 470, "h": 122}, "controls": [{"param": "u_saw", "type": "knobM", "label": "SAW", "layer": -1, "bounds": {"x": 596, "y": 92, "w": 66, "h": 92}, "knob": {"x": 608, "y": 117, "w": 42, "h": 42}, "name": "Upper Sawtooth", "min": 0, "max": 1, "def": 1, "bipolar": false, "norm": [1, 0.6], "value": ["100 %", "60 %"], "choices": []}, {"param": "u_square", "type": "knobM", "label": "SQUARE", "layer": -1, "bounds": {"x": 662, "y": 92, "w": 66, "h": 92}, "knob": {"x": 674, "y": 117, "w": 42, "h": 42}, "name": "Upper Square", "min": 0, "max": 1, "def": 0, "bipolar": false, "norm": [0, 0.55], "value": ["0 %", "55 %"], "choices": []}, {"param": "u_pulse", "type": "knobM", "label": "PULSE", "layer": -1, "bounds": {"x": 728, "y": 92, "w": 66, "h": 92}, "knob": {"x": 740, "y": 117, "w": 42, "h": 42}, "name": "Upper Pulse", "min": 0, "max": 1, "def": 0, "bipolar": false, "norm": [0, 0], "value": ["0 %", "0 %"], "choices": []}, {"param": "u_tri", "type": "knobM", "label": "TRIANGLE", "layer": -1, "bounds": {"x": 794, "y": 92, "w": 66, "h": 92}, "knob": {"x": 806, "y": 117, "w": 42, "h": 42}, "name": "Upper Triangle", "min": 0, "max": 1, "def": 0, "bipolar": false, "norm": [0, 0], "value": ["0 %", "0 %"], "choices": []}, {"param": "u_sine", "type": "knobM", "label": "SINE", "layer": -1, "bounds": {"x": 860, "y": 92, "w": 66, "h": 92}, "knob": {"x": 872, "y": 117, "w": 42, "h": 42}, "name": "Upper Sine", "min": 0, "max": 1, "def": 0, "bipolar": false, "norm": [0, 0], "value": ["0 %", "0 %"], "choices": []}, {"param": "u_sub", "type": "knobM", "label": "SUB", "layer": -1, "bounds": {"x": 926, "y": 92, "w": 66, "h": 92}, "knob": {"x": 938, "y": 117, "w": 42, "h": 42}, "name": "Upper Sub Osc", "min": 0, "max": 1, "def": 0, "bipolar": false, "norm": [0, 0], "value": ["0 %", "0 %"], "choices": []}, {"param": "u_noise", "type": "knobM", "label": "NOISE", "layer": -1, "bounds": {"x": 992, "y": 92, "w": 66, "h": 92}, "knob": {"x": 1004, "y": 117, "w": 42, "h": 42}, "name": "Upper Noise", "min": 0, "max": 1, "def": 0, "bipolar": false, "norm": [0, 0], "value": ["0 %", "0 %"], "choices": []}]}, {"title": "FILTERS", "perLayer": true, "bounds": {"x": 134, "y": 200, "w": 401, "h": 122}, "controls": [{"param": "u_hpf_cutoff", "type": "knobL", "label": "HPF", "layer": -1, "bounds": {"x": 138, "y": 218, "w": 102, "h": 101}, "knob": {"x": 161, "y": 236, "w": 56, "h": 56}, "name": "Upper HPF Cutoff", "min": 20, "max": 10000, "def": 20, "bipolar": false, "norm": [0, 0], "value": ["20.0 Hz", "20.0 Hz"], "choices": []}, {"param": "u_hpf_res", "type": "knobS", "label": "RES H", "layer": -1, "bounds": {"x": 240, "y": 218, "w": 63, "h": 101}, "knob": {"x": 254, "y": 247, "w": 34, "h": 34}, "name": "Upper HPF Resonance", "min": 0, "max": 1, "def": 0, "bipolar": false, "norm": [0, 0], "value": ["0 %", "0 %"], "choices": []}, {"param": "u_lpf_cutoff", "type": "knobL", "label": "LPF", "layer": -1, "bounds": {"x": 303, "y": 218, "w": 102, "h": 101}, "knob": {"x": 326, "y": 236, "w": 56, "h": 56}, "name": "Upper LPF Cutoff", "min": 20, "max": 20000, "def": 8000, "bipolar": false, "norm": [0.428331, 0.459706], "value": ["520 Hz", "700 Hz"], "choices": []}, {"param": "u_lpf_res", "type": "knobS", "label": "RES L", "layer": -1, "bounds": {"x": 405, "y": 218, "w": 63, "h": 101}, "knob": {"x": 419, "y": 247, "w": 34, "h": 34}, "name": "Upper LPF Resonance", "min": 0, "max": 1, "def": 0.1, "bipolar": false, "norm": [0.22, 0.15], "value": ["22 %", "15 %"], "choices": []}, {"param": "u_key_track", "type": "knobS", "label": "KEY TRK", "layer": -1, "bounds": {"x": 468, "y": 218, "w": 63, "h": 101}, "knob": {"x": 482, "y": 247, "w": 34, "h": 34}, "name": "Upper Key Tracking", "min": 0, "max": 1, "def": 0.5, "bipolar": false, "norm": [0.6, 0.5], "value": ["60 %", "50 %"], "choices": []}]}, {"title": "FILTER ENVELOPE", "perLayer": true, "bounds": {"x": 541, "y": 200, "w": 521, "h": 122}, "controls": [{"param": "u_feg_il", "type": "knobM", "label": "IL", "layer": -1, "bounds": {"x": 545, "y": 218, "w": 73, "h": 101}, "knob": {"x": 560, "y": 243, "w": 42, "h": 42}, "name": "Upper FEG Initial Level", "min": -1, "max": 1, "def": 0, "bipolar": true, "norm": [0.5, 0.5], "value": ["+0.00", "+0.00"], "choices": []}, {"param": "u_feg_al", "type": "knobM", "label": "AL", "layer": -1, "bounds": {"x": 618, "y": 218, "w": 73, "h": 101}, "knob": {"x": 633, "y": 243, "w": 42, "h": 42}, "name": "Upper FEG Attack Level", "min": -1, "max": 1, "def": 0, "bipolar": true, "norm": [1, 0.9], "value": ["+1.00", "+0.80"], "choices": []}, {"param": "u_feg_attack", "type": "knobM", "label": "ATTACK", "layer": -1, "bounds": {"x": 692, "y": 218, "w": 73, "h": 101}, "knob": {"x": 707, "y": 243, "w": 42, "h": 42}, "name": "Upper FEG Attack", "min": 0.001, "max": 10, "def": 0.01, "bipolar": false, "norm": [0.413303, 0.444158], "value": ["220 ms", "300 ms"], "choices": []}, {"param": "u_feg_decay", "type": "knobM", "label": "DECAY", "layer": -1, "bounds": {"x": 765, "y": 218, "w": 73, "h": 101}, "knob": {"x": 780, "y": 243, "w": 42, "h": 42}, "name": "Upper FEG Decay", "min": 0.001, "max": 10, "def": 0.5, "bipolar": false, "norm": [0.599068, 0.63963], "value": ["1.40 s", "1.80 s"], "choices": []}, {"param": "u_feg_sustain", "type": "knobM", "label": "SUSTAIN", "layer": -1, "bounds": {"x": 838, "y": 218, "w": 73, "h": 101}, "knob": {"x": 853, "y": 243, "w": 42, "h": 42}, "name": "Upper FEG Sustain", "min": -1, "max": 1, "def": 0, "bipolar": true, "norm": [0.675, 0.625], "value": ["+0.35", "+0.25"], "choices": []}, {"param": "u_feg_release", "type": "knobM", "label": "RELEASE", "layer": -1, "bounds": {"x": 911, "y": 218, "w": 73, "h": 101}, "knob": {"x": 926, "y": 243, "w": 42, "h": 42}, "name": "Upper FEG Release", "min": 0.001, "max": 10, "def": 0.4, "bipolar": false, "norm": [0.480288, 0.432047], "value": ["600 ms", "400 ms"], "choices": []}, {"param": "u_feg_amount", "type": "knobM", "label": "AMOUNT", "layer": -1, "bounds": {"x": 985, "y": 218, "w": 73, "h": 101}, "knob": {"x": 1000, "y": 243, "w": 42, "h": 42}, "name": "Upper FEG Amount", "min": 0, "max": 1, "def": 0.5, "bipolar": false, "norm": [0.48, 0.4], "value": ["48 %", "40 %"], "choices": []}]}, {"title": "PITCH ENVELOPE", "perLayer": true, "bounds": {"x": 134, "y": 326, "w": 342, "h": 120}, "controls": [{"param": "u_peg_amount", "type": "knobM", "label": "AMOUNT", "layer": -1, "bounds": {"x": 138, "y": 344, "w": 75, "h": 91}, "knob": {"x": 154, "y": 368, "w": 42, "h": 42}, "name": "Upper PEG Amount", "min": -24, "max": 24, "def": 0, "bipolar": true, "norm": [0.5, 0.5], "value": ["+0.0 st", "+0.0 st"], "choices": []}, {"param": "u_peg_attack", "type": "knobS", "label": "ATTACK", "layer": -1, "bounds": {"x": 213, "y": 344, "w": 65, "h": 91}, "knob": {"x": 228, "y": 372, "w": 34, "h": 34}, "name": "Upper PEG Attack", "min": 0.001, "max": 10, "def": 0.001, "bipolar": false, "norm": [0, 0], "value": ["1 ms", "1 ms"], "choices": []}, {"param": "u_peg_decay", "type": "knobS", "label": "DECAY", "layer": -1, "bounds": {"x": 278, "y": 344, "w": 65, "h": 91}, "knob": {"x": 293, "y": 372, "w": 34, "h": 34}, "name": "Upper PEG Decay", "min": 0.001, "max": 10, "def": 0.3, "bipolar": false, "norm": [0.400763, 0.400763], "value": ["300 ms", "300 ms"], "choices": []}, {"param": "u_peg_sustain", "type": "knobS", "label": "SUSTAIN", "layer": -1, "bounds": {"x": 343, "y": 344, "w": 65, "h": 91}, "knob": {"x": 358, "y": 372, "w": 34, "h": 34}, "name": "Upper PEG Sustain", "min": 0, "max": 1, "def": 0, "bipolar": false, "norm": [0, 0], "value": ["0 %", "0 %"], "choices": []}, {"param": "u_peg_release", "type": "knobS", "label": "RELEASE", "layer": -1, "bounds": {"x": 407, "y": 344, "w": 65, "h": 91}, "knob": {"x": 422, "y": 372, "w": 34, "h": 34}, "name": "Upper PEG Release", "min": 0.001, "max": 10, "def": 0.3, "bipolar": false, "norm": [0.400763, 0.400763], "value": ["300 ms", "300 ms"], "choices": []}]}, {"title": "AMP ENVELOPE", "perLayer": true, "bounds": {"x": 482, "y": 326, "w": 308, "h": 120}, "controls": [{"param": "u_aeg_attack", "type": "knobM", "label": "ATTACK", "layer": -1, "bounds": {"x": 486, "y": 344, "w": 75, "h": 91}, "knob": {"x": 502, "y": 368, "w": 42, "h": 42}, "name": "Upper AEG Attack", "min": 0.001, "max": 10, "def": 0.005, "bipolar": false, "norm": [0.316435, 0.343984], "value": ["70 ms", "100 ms"], "choices": []}, {"param": "u_aeg_decay", "type": "knobM", "label": "DECAY", "layer": -1, "bounds": {"x": 561, "y": 344, "w": 75, "h": 91}, "knob": {"x": 577, "y": 368, "w": 42, "h": 42}, "name": "Upper AEG Decay", "min": 0.001, "max": 10, "def": 0.5, "bipolar": false, "norm": [0.54875, 0.457968], "value": ["1.00 s", "500 ms"], "choices": []}, {"param": "u_aeg_sustain", "type": "knobM", "label": "SUSTAIN", "layer": -1, "bounds": {"x": 636, "y": 344, "w": 75, "h": 91}, "knob": {"x": 652, "y": 368, "w": 42, "h": 42}, "name": "Upper AEG Sustain", "min": 0, "max": 1, "def": 0.8, "bipolar": false, "norm": [0.85, 0.8], "value": ["85 %", "80 %"], "choices": []}, {"param": "u_aeg_release", "type": "knobM", "label": "RELEASE", "layer": -1, "bounds": {"x": 711, "y": 344, "w": 75, "h": 91}, "knob": {"x": 727, "y": 368, "w": 42, "h": 42}, "name": "Upper AEG Release", "min": 0.001, "max": 10, "def": 0.4, "bipolar": false, "norm": [0.5, 0.517724], "value": ["700 ms", "800 ms"], "choices": []}]}, {"title": "TOUCH RESPONSE", "perLayer": true, "bounds": {"x": 797, "y": 326, "w": 265, "h": 120}, "controls": [{"param": "u_vel_brilliance", "type": "knobS", "label": "INIT BRIL", "layer": -1, "bounds": {"x": 801, "y": 344, "w": 64, "h": 91}, "knob": {"x": 816, "y": 372, "w": 34, "h": 34}, "name": "Upper Initial Brilliance", "min": 0, "max": 1, "def": 0.3, "bipolar": false, "norm": [0.45, 0.3], "value": ["45 %", "30 %"], "choices": []}, {"param": "u_vel_level", "type": "knobS", "label": "INIT LVL", "layer": -1, "bounds": {"x": 865, "y": 344, "w": 64, "h": 91}, "knob": {"x": 880, "y": 372, "w": 34, "h": 34}, "name": "Upper Initial Level", "min": 0, "max": 1, "def": 0.5, "bipolar": false, "norm": [0.5, 0.5], "value": ["50 %", "50 %"], "choices": []}, {"param": "u_at_brilliance", "type": "knobS", "label": "AFTER BRIL", "layer": -1, "bounds": {"x": 930, "y": 344, "w": 64, "h": 91}, "knob": {"x": 945, "y": 372, "w": 34, "h": 34}, "name": "Upper After Brilliance", "min": 0, "max": 1, "def": 0.2, "bipolar": false, "norm": [0.6, 0.4], "value": ["60 %", "40 %"], "choices": []}, {"param": "u_at_level", "type": "knobS", "label": "AFTER LVL", "layer": -1, "bounds": {"x": 994, "y": 344, "w": 64, "h": 91}, "knob": {"x": 1009, "y": 372, "w": 34, "h": 34}, "name": "Upper After Level", "min": 0, "max": 1, "def": 0, "bipolar": false, "norm": [0.25, 0], "value": ["25 %", "0 %"], "choices": []}]}, {"title": "LFO", "perLayer": false, "bounds": {"x": 38, "y": 456, "w": 409, "h": 144}, "controls": [{"param": "lfo_wave", "type": "selector", "label": "WAVE", "layer": -1, "bounds": {"x": 42, "y": 474, "w": 86, "h": 103}, "knob": {"x": 66, "y": 512, "w": 38, "h": 38}, "name": "LFO Waveform", "min": 0, "max": 5, "def": 0, "bipolar": false, "norm": [0, 0], "value": ["SINE", "SINE"], "choices": ["SINE", "TRI", "SAW UP", "SAW DN", "SQR", "S&H"]}, {"param": "lfo_rate", "type": "knobM", "label": "RATE", "layer": -1, "bounds": {"x": 128, "y": 474, "w": 49, "h": 103}, "knob": {"x": 131, "y": 510, "w": 42, "h": 42}, "name": "LFO Rate", "min": 0.05, "max": 40, "def": 5, "bipolar": false, "norm": [0.553622, 0.553622], "value": ["5.60 Hz", "5.60 Hz"], "choices": []}, {"param": "lfo_delay", "type": "knobS", "label": "DELAY", "layer": -1, "bounds": {"x": 177, "y": 474, "w": 42, "h": 103}, "knob": {"x": 181, "y": 514, "w": 34, "h": 34}, "name": "LFO Delay", "min": 0, "max": 5, "def": 0, "bipolar": false, "norm": [0.477819, 0.477819], "value": ["900 ms", "900 ms"], "choices": []}, {"param": "lfo_depth", "type": "knobS", "label": "DEPTH", "layer": -1, "bounds": {"x": 220, "y": 474, "w": 42, "h": 103}, "knob": {"x": 224, "y": 514, "w": 34, "h": 34}, "name": "LFO Depth", "min": 0, "max": 1, "def": 1, "bipolar": false, "norm": [1, 1], "value": ["100 %", "100 %"], "choices": []}, {"param": "lfo_pitch", "type": "knobS", "label": "PITCH", "layer": -1, "bounds": {"x": 262, "y": 474, "w": 42, "h": 103}, "knob": {"x": 266, "y": 514, "w": 34, "h": 34}, "name": "LFO to Pitch", "min": 0, "max": 1, "def": 0, "bipolar": false, "norm": [0.16, 0.16], "value": ["16 %", "16 %"], "choices": []}, {"param": "lfo_filter", "type": "knobS", "label": "FILTER", "layer": -1, "bounds": {"x": 304, "y": 474, "w": 42, "h": 103}, "knob": {"x": 308, "y": 514, "w": 34, "h": 34}, "name": "LFO to Filter", "min": 0, "max": 1, "def": 0, "bipolar": false, "norm": [0, 0], "value": ["0 %", "0 %"], "choices": []}, {"param": "lfo_amp", "type": "knobS", "label": "AMP", "layer": -1, "bounds": {"x": 347, "y": 474, "w": 42, "h": 103}, "knob": {"x": 351, "y": 514, "w": 34, "h": 34}, "name": "LFO to Amplitude", "min": 0, "max": 1, "def": 0, "bipolar": false, "norm": [0, 0], "value": ["0 %", "0 %"], "choices": []}, {"param": "lfo_sync", "type": "selector", "label": "SYNC", "layer": -1, "bounds": {"x": 389, "y": 474, "w": 54, "h": 103}, "knob": {"x": 397, "y": 512, "w": 38, "h": 38}, "name": "LFO Sync", "min": 0, "max": 1, "def": 0, "bipolar": false, "norm": [0, 0], "value": ["FREE", "FREE"], "choices": ["FREE", "KEY"]}]}, {"title": "RING MODULATOR", "perLayer": false, "bounds": {"x": 453, "y": 456, "w": 273, "h": 144}, "controls": [{"param": "ring_amount", "type": "knobS", "label": "AMOUNT", "layer": -1, "bounds": {"x": 457, "y": 474, "w": 42, "h": 103}, "knob": {"x": 461, "y": 514, "w": 34, "h": 34}, "name": "Ring Amount", "min": 0, "max": 1, "def": 1, "bipolar": false, "norm": [1, 1], "value": ["100 %", "100 %"], "choices": []}, {"param": "ring_freq", "type": "knobM", "label": "FREQ", "layer": -1, "bounds": {"x": 499, "y": 474, "w": 49, "h": 103}, "knob": {"x": 502, "y": 510, "w": 42, "h": 42}, "name": "Ring Frequency", "min": 0.1, "max": 2000, "def": 30, "bipolar": false, "norm": [0.435862, 0.435862], "value": ["30.0 Hz", "30.0 Hz"], "choices": []}, {"param": "ring_balance", "type": "knobS", "label": "BALANCE", "layer": -1, "bounds": {"x": 548, "y": 474, "w": 42, "h": 103}, "knob": {"x": 552, "y": 514, "w": 34, "h": 34}, "name": "Ring Balance", "min": -1, "max": 1, "def": 0, "bipolar": true, "norm": [0.5, 0.5], "value": ["+0.00", "+0.00"], "choices": []}, {"param": "ring_mix", "type": "knobM", "label": "MIX", "layer": -1, "bounds": {"x": 590, "y": 474, "w": 49, "h": 103}, "knob": {"x": 593, "y": 510, "w": 42, "h": 42}, "name": "Ring Mix", "min": 0, "max": 1, "def": 0, "bipolar": false, "norm": [0, 0], "value": ["0 %", "0 %"], "choices": []}, {"param": "ring_attack", "type": "knobS", "label": "ATTACK", "layer": -1, "bounds": {"x": 638, "y": 474, "w": 42, "h": 103}, "knob": {"x": 642, "y": 514, "w": 34, "h": 34}, "name": "Ring Attack", "min": 0, "max": 10, "def": 0, "bipolar": false, "norm": [0, 0], "value": ["0 ms", "0 ms"], "choices": []}, {"param": "ring_decay", "type": "knobS", "label": "DECAY", "layer": -1, "bounds": {"x": 680, "y": 474, "w": 42, "h": 103}, "knob": {"x": 684, "y": 514, "w": 34, "h": 34}, "name": "Ring Decay", "min": 0.01, "max": 10, "def": 10, "bipolar": false, "norm": [1, 1], "value": ["HOLD", "HOLD"], "choices": []}]}, {"title": "CHORUS / TREMOLO", "perLayer": false, "bounds": {"x": 732, "y": 456, "w": 152, "h": 144}, "controls": [{"param": "fx_mode", "type": "selector", "label": "MODE", "layer": -1, "bounds": {"x": 736, "y": 474, "w": 62, "h": 103}, "knob": {"x": 748, "y": 512, "w": 38, "h": 38}, "name": "Chorus/Tremolo", "min": 0, "max": 2, "def": 0, "bipolar": false, "norm": [0, 0], "value": ["OFF", "OFF"], "choices": ["OFF", "CHORUS", "TREM"]}, {"param": "fx_rate", "type": "knobS", "label": "SPEED", "layer": -1, "bounds": {"x": 798, "y": 474, "w": 41, "h": 103}, "knob": {"x": 801, "y": 514, "w": 34, "h": 34}, "name": "Chorus Speed", "min": 0.05, "max": 10, "def": 0.6, "bipolar": false, "norm": [0.425525, 0.425525], "value": ["0.60 Hz", "0.60 Hz"], "choices": []}, {"param": "fx_depth", "type": "knobS", "label": "DEPTH", "layer": -1, "bounds": {"x": 839, "y": 474, "w": 41, "h": 103}, "knob": {"x": 842, "y": 514, "w": 34, "h": 34}, "name": "Chorus Depth", "min": 0, "max": 1, "def": 0.5, "bipolar": false, "norm": [0.5, 0.5], "value": ["50 %", "50 %"], "choices": []}]}, {"title": "KEYBOARD CONTROL", "perLayer": false, "bounds": {"x": 889, "y": 456, "w": 173, "h": 144}, "controls": [{"param": "kbd_brill_low", "type": "knobS", "label": "BRIL LO", "layer": -1, "bounds": {"x": 893, "y": 474, "w": 41, "h": 103}, "knob": {"x": 896, "y": 514, "w": 34, "h": 34}, "name": "Key Brilliance Low", "min": -1, "max": 1, "def": 0, "bipolar": true, "norm": [0.5, 0.5], "value": ["+0.00", "+0.00"], "choices": []}, {"param": "kbd_brill_high", "type": "knobS", "label": "BRIL HI", "layer": -1, "bounds": {"x": 934, "y": 474, "w": 41, "h": 103}, "knob": {"x": 937, "y": 514, "w": 34, "h": 34}, "name": "Key Brilliance High", "min": -1, "max": 1, "def": 0, "bipolar": true, "norm": [0.6, 0.6], "value": ["+0.20", "+0.20"], "choices": []}, {"param": "kbd_level_low", "type": "knobS", "label": "LVL LO", "layer": -1, "bounds": {"x": 976, "y": 474, "w": 41, "h": 103}, "knob": {"x": 979, "y": 514, "w": 34, "h": 34}, "name": "Key Level Low", "min": -1, "max": 1, "def": 0, "bipolar": true, "norm": [0.575, 0.575], "value": ["+0.15", "+0.15"], "choices": []}, {"param": "kbd_level_high", "type": "knobS", "label": "LVL HI", "layer": -1, "bounds": {"x": 1017, "y": 474, "w": 41, "h": 103}, "knob": {"x": 1020, "y": 514, "w": 34, "h": 34}, "name": "Key Level High", "min": -1, "max": 1, "def": 0, "bipolar": true, "norm": [0.5, 0.5], "value": ["+0.00", "+0.00"], "choices": []}]}, {"title": "PERFORMANCE", "perLayer": false, "bounds": {"x": 38, "y": 606, "w": 418, "h": 146}, "controls": [{"param": "voice_mode", "type": "selector", "label": "MODE", "layer": -1, "bounds": {"x": 42, "y": 624, "w": 69, "h": 113}, "knob": {"x": 57, "y": 663, "w": 38, "h": 38}, "name": "Voice Mode", "min": 0, "max": 2, "def": 0, "bipolar": false, "norm": [0, 0], "value": ["POLY", "POLY"], "choices": ["POLY", "MONO", "UNI"]}, {"param": "voices", "type": "knobS", "label": "VOICES", "layer": -1, "bounds": {"x": 111, "y": 624, "w": 46, "h": 113}, "knob": {"x": 117, "y": 665, "w": 34, "h": 34}, "name": "Voices", "min": 1, "max": 16, "def": 8, "bipolar": false, "norm": [0.466667, 0.466667], "value": ["8", "8"], "choices": []}, {"param": "unison_detune", "type": "knobS", "label": "UNI DET", "layer": -1, "bounds": {"x": 157, "y": 624, "w": 46, "h": 113}, "knob": {"x": 163, "y": 665, "w": 34, "h": 34}, "name": "Unison Detune", "min": 0, "max": 50, "def": 12, "bipolar": false, "norm": [0.24, 0.24], "value": ["12.0 ct", "12.0 ct"], "choices": []}, {"param": "glide_time", "type": "knobM", "label": "GLIDE", "layer": -1, "bounds": {"x": 203, "y": 624, "w": 53, "h": 113}, "knob": {"x": 208, "y": 661, "w": 42, "h": 42}, "name": "Glide Time", "min": 0, "max": 5, "def": 0, "bipolar": false, "norm": [0, 0], "value": ["0 ms", "0 ms"], "choices": []}, {"param": "glide_mode", "type": "selector", "label": "GLIDE MODE", "layer": -1, "bounds": {"x": 256, "y": 624, "w": 59, "h": 113}, "knob": {"x": 266, "y": 663, "w": 38, "h": 38}, "name": "Glide Mode", "min": 0, "max": 1, "def": 0, "bipolar": false, "norm": [0, 0], "value": ["PORTA", "PORTA"], "choices": ["PORTA", "GLISS"]}, {"param": "bend_range", "type": "knobS", "label": "BEND", "layer": -1, "bounds": {"x": 315, "y": 624, "w": 46, "h": 113}, "knob": {"x": 321, "y": 665, "w": 34, "h": 34}, "name": "Bend Range", "min": 0, "max": 24, "def": 2, "bipolar": false, "norm": [0.0833333, 0.0833333], "value": ["2 st", "2 st"], "choices": []}, {"param": "at_vibrato", "type": "knobS", "label": "AT VIB", "layer": -1, "bounds": {"x": 360, "y": 624, "w": 46, "h": 113}, "knob": {"x": 366, "y": 665, "w": 34, "h": 34}, "name": "Aftertouch Vibrato", "min": 0, "max": 1, "def": 0, "bipolar": false, "norm": [0.45, 0.45], "value": ["45 %", "45 %"], "choices": []}, {"param": "mw_vibrato", "type": "knobS", "label": "MW VIB", "layer": -1, "bounds": {"x": 406, "y": 624, "w": 46, "h": 113}, "knob": {"x": 412, "y": 665, "w": 34, "h": 34}, "name": "Mod Wheel Vibrato", "min": 0, "max": 1, "def": 0.5, "bipolar": false, "norm": [0.5, 0.5], "value": ["50 %", "50 %"], "choices": []}]}, {"title": "LAYER MIXER", "perLayer": false, "bounds": {"x": 462, "y": 606, "w": 295, "h": 146}, "controls": [{"param": "u_volume", "type": "knobM", "label": "I VOL", "layer": -1, "bounds": {"x": 466, "y": 624, "w": 53, "h": 113}, "knob": {"x": 471, "y": 661, "w": 42, "h": 42}, "name": "Upper Volume", "min": 0, "max": 1, "def": 0.8, "bipolar": false, "norm": [0.8, 0.8], "value": ["80 %", "80 %"], "choices": []}, {"param": "u_pan", "type": "knobS", "label": "I PAN", "layer": -1, "bounds": {"x": 519, "y": 624, "w": 45, "h": 113}, "knob": {"x": 524, "y": 665, "w": 34, "h": 34}, "name": "Upper Pan", "min": -1, "max": 1, "def": 0, "bipolar": true, "norm": [0.5, 0.5], "value": ["+0.00", "+0.00"], "choices": []}, {"param": "l_volume", "type": "knobM", "label": "II VOL", "layer": -1, "bounds": {"x": 564, "y": 624, "w": 53, "h": 113}, "knob": {"x": 569, "y": 661, "w": 42, "h": 42}, "name": "Lower Volume", "min": 0, "max": 1, "def": 0.8, "bipolar": false, "norm": [0.65, 0.65], "value": ["65 %", "65 %"], "choices": []}, {"param": "l_pan", "type": "knobS", "label": "II PAN", "layer": -1, "bounds": {"x": 617, "y": 624, "w": 45, "h": 113}, "knob": {"x": 622, "y": 665, "w": 34, "h": 34}, "name": "Lower Pan", "min": -1, "max": 1, "def": 0, "bipolar": true, "norm": [0.5, 0.5], "value": ["+0.00", "+0.00"], "choices": []}, {"param": "balance", "type": "knobS", "label": "BALANCE", "layer": -1, "bounds": {"x": 662, "y": 624, "w": 45, "h": 113}, "knob": {"x": 667, "y": 665, "w": 34, "h": 34}, "name": "Layer Balance", "min": -1, "max": 1, "def": 0, "bipolar": true, "norm": [0.5, 0.5], "value": ["+0.00", "+0.00"], "choices": []}, {"param": "detune", "type": "knobS", "label": "DETUNE", "layer": -1, "bounds": {"x": 708, "y": 624, "w": 45, "h": 113}, "knob": {"x": 713, "y": 665, "w": 34, "h": 34}, "name": "Layer Detune", "min": 0, "max": 50, "def": 6, "bipolar": false, "norm": [0.434798, 0.434798], "value": ["9.0 ct", "9.0 ct"], "choices": []}]}, {"title": "OUTPUT", "perLayer": false, "bounds": {"x": 763, "y": 606, "w": 299, "h": 146}, "controls": [{"param": "brilliance", "type": "knobL", "label": "BRILLIANCE", "layer": -1, "bounds": {"x": 767, "y": 624, "w": 74, "h": 113}, "knob": {"x": 776, "y": 654, "w": 56, "h": 56}, "name": "Brilliance", "min": -1, "max": 1, "def": 0, "bipolar": true, "norm": [0.5, 0.5], "value": ["+0.00", "+0.00"], "choices": []}, {"param": "resonance", "type": "knobL", "label": "RESONANCE", "layer": -1, "bounds": {"x": 841, "y": 624, "w": 74, "h": 113}, "knob": {"x": 850, "y": 654, "w": 56, "h": 56}, "name": "Resonance", "min": -1, "max": 1, "def": 0, "bipolar": true, "norm": [0.5, 0.5], "value": ["+0.00", "+0.00"], "choices": []}, {"param": "quality", "type": "selector", "label": "QUALITY", "layer": -1, "bounds": {"x": 915, "y": 624, "w": 69, "h": 113}, "knob": {"x": 930, "y": 663, "w": 38, "h": 38}, "name": "Quality", "min": 0, "max": 2, "def": 1, "bipolar": false, "norm": [0.5, 0.5], "value": ["2x", "2x"], "choices": ["1x", "2x", "4x"]}, {"param": "master_vol", "type": "knobL", "label": "MASTER", "layer": -1, "bounds": {"x": 984, "y": 624, "w": 74, "h": 113}, "knob": {"x": 993, "y": 654, "w": 56, "h": 56}, "name": "Master Volume", "min": -60, "max": 6, "def": -6, "bipolar": false, "norm": [0.646113, 0.646113], "value": ["-6.0 dB", "-6.0 dB"], "choices": []}]}], "presetName": "Blade Brass", "presetCategory": "Brass"};</script>
+<script>// =============================================================================
+//  OSHTRO — panel_preview.js
+//  Browser re-implementation of the JUCE front-panel drawing (VintageKnob,
+//  BacklitButton, PilotLamp, PresetBar, PanelBackground), driven by the same
+//  LayoutSpec JSON the plugin uses. For design review without a JUCE build.
+//  Interactive: drag knobs, double-click to reset, click buttons, switch layers.
+// =============================================================================
+/* global LAYOUT */
+(function () {
+  const P = {
+    panel: '#4e5658', panelLight: '#5a6365', panelShadow: '#3e4344', background: '#2e3132', glass: '#1b1d1d',
+    metal: '#9c9e9e', metalLight: '#c9cbcc', metalDark: '#5d6061',
+    knob: '#1e1e1e', knobTop: '#30302e', knobEdge: '#121212',
+    legend: '#e9e7e0', legendDim: '#b9bab4', engrave: '#2a2e2f',
+    lampRed: '#d56d6d', lampBody: '#9c2f29', lampOff: '#4a2321',
+    cream: '#efe6cf', creamShade: '#cfc5ab', creamLit: '#fff6dd', backlight: '#ffe3a3', capText: '#3b3a35',
+  };
+  const FONT = '"Helvetica Neue", "Arial Narrow", Arial, sans-serif';
+  const KNOB_START = Math.PI * 7 / 6, KNOB_END = Math.PI * 17 / 6;
+  const HALO = 7;
+
+  const canvas = document.getElementById('panel');
+  const W = LAYOUT.width, H = LAYOUT.height, S = 2;
+  canvas.width = W * S; canvas.height = H * S;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  const g = canvas.getContext('2d');
+
+  let selectedLayer = 0;
+  let hover = null, drag = null;
+  const state = { learn: false, voices: 6, lamp: 1.0 };
+
+  // ---------------------------------------------------------------- helpers
+  const polar = (cx, cy, r, a) => [cx + r * Math.sin(a), cy - r * Math.cos(a)];
+  function rgba(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+  }
+  function mix(h1, h2, t) {
+    const a = parseInt(h1.slice(1), 16), b = parseInt(h2.slice(1), 16);
+    const c = (s) => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t);
+    return `rgb(${c(16)},${c(8)},${c(0)})`;
+  }
+  function font(size, bold = true, spacing = 0.06) {
+    g.font = `${bold ? '700' : '400'} ${size}px ${FONT}`;
+    g.letterSpacing = (size * spacing).toFixed(2) + 'px';
+  }
+  function engraved(text, x, y, size, colour, align = 'center') {
+    font(size, true, 0.03);
+    g.textAlign = align; g.textBaseline = 'middle';
+    g.fillStyle = rgba(P.engrave, 0.8); g.fillText(text, x, y + 1);
+    g.fillStyle = colour; g.fillText(text, x, y);
+  }
+  function rrect(x, y, w, h, r) {
+    g.beginPath(); g.roundRect(x, y, w, h, r);
+  }
+  function line(x0, y0, x1, y1, w, c) {
+    g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  }
+  function shadowed(fn, blur, dx, dy, alpha) {
+    g.save(); g.shadowColor = `rgba(0,0,0,${alpha})`; g.shadowBlur = blur * S; g.shadowOffsetX = dx * S; g.shadowOffsetY = dy * S;
+    fn(); g.restore();
+  }
+
+  // ---------------------------------------------------------------- texture
+  const texture = document.createElement('canvas');
+  texture.width = W * S; texture.height = H * S;
+  (function () {
+    const t = texture.getContext('2d');
+    const img = t.createImageData(W * S, H * S);
+    let seed = 0x0517a0;
+    const rnd = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return ((seed >>> 0) % 9) - 4; };
+    const rows = []; for (let y = 0; y < H * S; y++) rows.push(rnd() / 2);
+    for (let y = 0; y < H * S; y++) for (let x = 0; x < W * S; x++) {
+      const dx = (x / S - W / 2) / (W / 2), dy = (y / S - H / 2) / (H / 2);
+      const v = rnd() + rows[y] - 6 * (dx * dx * 0.6 + dy * dy * 0.4);
+      const i = (y * W * S + x) * 4;
+      img.data[i] = 0x4e + v; img.data[i + 1] = 0x56 + v; img.data[i + 2] = 0x58 + v; img.data[i + 3] = 255;
+    }
+    t.putImageData(img, 0, 0);
+  })();
+
+  // ---------------------------------------------------------------- panel parts
+  function screw(cx, cy, r, ang) {
+    g.fillStyle = 'rgba(0,0,0,0.45)'; g.beginPath(); g.arc(cx + 0.6, cy + 1.2, r + 1, 0, 7); g.fill();
+    const gr = g.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    gr.addColorStop(0, P.metalLight); gr.addColorStop(1, P.metalDark);
+    g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 0.8; g.stroke();
+    const dx = Math.cos(ang) * r * 0.8, dy = Math.sin(ang) * r * 0.8;
+    line(cx - dx, cy - dy, cx + dx, cy + dy, Math.max(1.4, r * 0.28), '#2b2d2e');
+    line(cx - dx, cy - dy + 1, cx + dx, cy + dy + 1, 0.6, 'rgba(255,255,255,0.35)');
+  }
+
+  function engravedTitle(text, x, y, w, size) {
+    font(size);
+    const tw = g.measureText(text).width + 14;
+    const cy = y + 8, cx = x + w / 2;
+    for (const side of [-1, 1]) {
+      const x0 = side < 0 ? x + 4 : cx + tw / 2, x1 = side < 0 ? cx - tw / 2 : x + w - 4;
+      if (x1 - x0 < 4) continue;
+      line(x0, cy, x1, cy, 1, rgba(P.engrave, 0.9));
+      line(x0, cy + 1, x1, cy + 1, 0.8, rgba('#6c7577', 0.7));
+    }
+    engraved(text, cx, cy, size, P.legend);
+  }
+
+  function drawBackground() {
+    g.drawImage(texture, 0, 0, W, H);
+    for (const x of [0, W - 30]) {
+      g.fillStyle = 'rgba(0,0,0,0.10)'; g.fillRect(x, 0, 30, H);
+      line(x < 1 ? 30 : x, 0, x < 1 ? 30 : x, H, 1, rgba(P.engrave, 0.6));
+      for (const y of [150, 610]) {
+        const sx = x < 1 ? -6 : x + 12;
+        rrect(sx, y - 6, 24, 12, 6); g.fillStyle = '#121414'; g.fill();
+        rrect(sx, y - 5, 24, 12, 6); g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 0.8; g.stroke();
+      }
+      screw(x + 15, 38, 6, 0.35); screw(x + 15, 380, 6, 1.9); screw(x + 15, H - 38, 6, 2.6);
+    }
+    // brand plate
+    const b = LAYOUT.brandPlate;
+    const ex = b.x + 22, ey = b.y + b.h / 2;
+    const hex = new Path2D(), wave = new Path2D();
+    for (let i = 0; i < 6; i++) {
+      const a = Math.PI / 3 * i + Math.PI / 6;
+      const px = ex + 17 * Math.cos(a), py = ey + 17 * Math.sin(a);
+      i ? hex.lineTo(px, py) : hex.moveTo(px, py);
+    }
+    hex.closePath();
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24, px = ex - 12 + t * 24, py = ey - 7 * Math.sin(t * Math.PI * 2);
+      i ? wave.lineTo(px, py) : wave.moveTo(px, py);
+    }
+    g.lineWidth = 1.6;
+    g.save(); g.translate(0, 1); g.strokeStyle = P.engrave; g.stroke(hex); g.stroke(wave); g.restore();
+    g.strokeStyle = P.legend; g.stroke(hex); g.stroke(wave);
+    const tx = b.x + 52;
+    font(22, true, 0.32); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillStyle = P.engrave; g.fillText('OSHTRO', tx, b.y + 24 + 1); g.fillStyle = P.legend; g.fillText('OSHTRO', tx, b.y + 24);
+    font(8.5, true, 0.14); g.textBaseline = 'middle'; g.fillText('DUAL LAYER POLYPHONIC SYNTHESIZER', tx, b.y + 30.5);
+    font(8, true, 0.2); g.fillStyle = P.legendDim; g.fillText('MODEL OS-80', tx, b.y + 42.5);
+    // captions + dividers
+    engraved('MIDI', LAYOUT.midiLamp.x + 12, LAYOUT.midiLamp.y + 27, 8.5, P.legend);
+    for (const y of [69, 451]) {
+      line(38, y, W - 38, y, 1.2, rgba(P.engrave, 0.9));
+      line(38, y + 1.2, W - 38, y + 1.2, 0.8, 'rgba(112,122,124,0.6)');
+    }
+    for (const s of LAYOUT.sections) {
+      const r = s.bounds;
+      if (s.title === 'LAYER') {
+        rrect(r.x, r.y, r.w, r.h, 5); g.fillStyle = 'rgba(0,0,0,0.14)'; g.fill();
+        g.strokeStyle = rgba(P.engrave, 0.8); g.lineWidth = 1; g.stroke();
+      }
+      engravedTitle(s.title, r.x, r.y, r.w, 10);
+      if (r.x + r.w < W - 40) {
+        const x = r.x + r.w + 3;
+        line(x, r.y + 20, x, r.y + r.h - 6, 1, rgba(P.engrave, 0.55));
+        line(x + 1, r.y + 20, x + 1, r.y + r.h - 6, 0.6, 'rgba(110,120,122,0.45)');
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- knobs
+  function knobBody(cx, cy, R, angle, large) {
+    shadowed(() => { g.fillStyle = '#000'; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill(); }, R * 0.35 + 3, 1, 3, 0.55);
+    const flutes = large ? 28 : 22;
+    const skirt = new Path2D();
+    for (let i = 0; i <= flutes * 2; i++) {
+      const a = angle + i * Math.PI / flutes;
+      const rr = i % 2 === 0 ? R : R - Math.max(1.2, R * 0.06);
+      const [px, py] = polar(cx, cy, rr, a);
+      i ? skirt.lineTo(px, py) : skirt.moveTo(px, py);
+    }
+    skirt.closePath();
+    let gr = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    gr.addColorStop(0, '#3d3d3b'); gr.addColorStop(1, P.knobEdge);
+    g.fillStyle = gr; g.fill(skirt);
+    g.strokeStyle = 'rgba(0,0,0,0.6)'; g.lineWidth = 0.8; g.stroke(skirt);
+    const capR = R * 0.8;
+    gr = g.createRadialGradient(cx - capR * 0.45, cy - capR * 0.55, 0, cx - capR * 0.45, cy - capR * 0.55, capR * 1.9);
+    gr.addColorStop(0, '#4a4a47'); gr.addColorStop(1, '#141414');
+    g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, capR, 0, 7); g.fill();
+    gr = g.createLinearGradient(cx - capR, cy - capR, cx + capR, cy + capR);
+    gr.addColorStop(0, 'rgba(255,255,255,0.22)'); gr.addColorStop(1, 'rgba(0,0,0,0.5)');
+    g.strokeStyle = gr; g.lineWidth = 1.2; g.beginPath(); g.arc(cx, cy, capR - 0.6, 0, 7); g.stroke();
+    const sx = cx - capR * 0.18, sy = cy - capR * 0.48;
+    gr = g.createRadialGradient(sx, sy, 0, sx, sy, capR * 0.6);
+    gr.addColorStop(0, 'rgba(255,255,255,0.16)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.beginPath(); g.ellipse(sx, sy, capR * 0.55, capR * 0.28, 0, 0, 7); g.fill();
+    const lw = Math.max(1.6, R * 0.085);
+    const [x0, y0] = polar(cx, cy, capR * 0.3, angle), [x1, y1] = polar(cx, cy, R * 0.97, angle);
+    line(x0, y0 + 0.8, x1, y1 + 0.8, lw, 'rgba(0,0,0,0.5)');
+    line(x0, y0, x1, y1, lw, P.legend);
+  }
+
+  function selectorBody(cx, cy, R, angle) {
+    shadowed(() => { g.fillStyle = P.knobEdge; g.beginPath(); g.arc(cx, cy, R * 0.65, 0, 7); g.fill(); }, 6, 1, 3, 0.55);
+    const tipLen = R * 1.02, tailLen = R * 0.72, baseW = R * 0.36, tipW = R * 0.17;
+    g.save(); g.translate(cx, cy); g.rotate(angle);
+    const bar = new Path2D();
+    bar.moveTo(-tipW, -tipLen); bar.quadraticCurveTo(0, -tipLen - tipW * 1.2, tipW, -tipLen);
+    bar.lineTo(baseW, 0); bar.lineTo(baseW * 0.8, tailLen);
+    bar.quadraticCurveTo(0, tailLen + baseW * 0.7, -baseW * 0.8, tailLen); bar.lineTo(-baseW, 0); bar.closePath();
+    g.restore();
+    g.save(); g.translate(cx, cy); g.rotate(angle);
+    shadowed(() => { g.fillStyle = '#000'; g.fill(bar); }, 5, 1, 2, 0.6);
+    const gr = g.createLinearGradient(-R, -R, R, R);
+    gr.addColorStop(0, '#4a4f54'); gr.addColorStop(1, '#17191b');
+    g.fillStyle = gr; g.fill(bar);
+    g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 1; g.stroke(bar);
+    g.restore();
+    const [x0, y0] = polar(cx, cy, R * 0.25, angle), [x1, y1] = polar(cx, cy, R * 0.92, angle);
+    line(x0, y0, x1, y1, Math.max(1.5, R * 0.09), P.legend);
+  }
+
+  function selectorArc(n) {
+    const spread = Math.min(Math.PI * 5 / 3, (Math.max(2, n) - 1) * Math.PI * 0.3);
+    return [Math.PI * 2 - spread / 2, Math.PI * 2 + spread / 2];
+  }
+
+  function drawKnobControl(c) {
+    const k = c.knob, R = k.w / 2, cx = k.x + R, cy = k.y + R;
+    const layer = c.perLayer ? selectedLayer : 0;
+    const norm = c.norm[layer];
+    const isSel = c.type === 'selector';
+    const [a0, a1] = isSel ? selectorArc(c.choices.length) : [KNOB_START, KNOB_END];
+    const angle = a0 + norm * (a1 - a0);
+
+    if (isSel) {
+      const n = c.choices.length, cur = Math.round(norm * (n - 1));
+      for (let i = 0; i < n; i++) {
+        const a = a0 + (a1 - a0) * i / (n - 1);
+        const [t0x, t0y] = polar(cx, cy, R + 2, a), [t1x, t1y] = polar(cx, cy, R + 5, a);
+        line(t0x, t0y, t1x, t1y, 1, rgba(P.legend, 0.8));
+        const [px, py] = polar(cx, cy, R + 11, a);
+        font(8); const w = 8 + 5.6 * c.choices[i].length;
+        engraved(c.choices[i], px + Math.sin(a) * w * 0.32, py - 1, 8, i === cur ? P.backlight : P.legendDim);
+      }
+    } else {
+      for (let i = 0; i <= 10; i++) {
+        const a = a0 + (a1 - a0) * i / 10, major = i % 5 === 0;
+        const [t0x, t0y] = polar(cx, cy, R + 2.5, a), [t1x, t1y] = polar(cx, cy, R + (major ? 6.5 : 5), a);
+        line(t0x, t0y, t1x, t1y, major ? 1.3 : 1, rgba(P.legend, major ? 0.95 : 0.6));
+      }
+      if (c.type !== 'knobS') {
+        const fh = c.type === 'knobL' ? 9 : 8;
+        if (c.bipolar) {
+          ['-', '0', '+'].forEach((m, i) => {
+            const [px, py] = polar(cx, cy, R + 11.5, a0 + (a1 - a0) * 0.5 * i);
+            engraved(m, px, py, fh + 1, P.legend);
+          });
+        } else {
+          const step = c.type === 'knobL' ? 1 : 5;
+          for (let i = 0; i <= 10; i += step) {
+            const [px, py] = polar(cx, cy, R + 11.5, a0 + (a1 - a0) * i / 10);
+            engraved(String(i), px, py, fh, P.legend);
+          }
+        }
+      }
+    }
+    if (isSel) selectorBody(cx, cy, R, angle); else knobBody(cx, cy, R, angle, c.type === 'knobL');
+    const b = c.bounds;
+    const showValue = hover === c || drag?.c === c;
+    if (showValue) engraved(c.value[layer], b.x + b.w / 2, b.y + b.h - 6, 10.5, P.backlight);
+    else engraved(c.label, b.x + b.w / 2, b.y + b.h - 6, c.type === 'knobS' ? 8.5 : 9, P.legend);
+  }
+
+  // ---------------------------------------------------------------- cream back-lit caps
+  function cap(x, y, w, h, lit, text, sub, glow = 1) {
+    const corner = 3;
+    if (lit) {
+      const cx = x + w / 2, cy = y + h / 2;
+      const gr = g.createRadialGradient(cx, cy, 0, cx, cy, w / 2 + HALO);
+      gr.addColorStop(0, rgba(P.backlight, 0.55 * glow)); gr.addColorStop(1, rgba(P.backlight, 0));
+      g.fillStyle = gr; rrect(x - HALO, y - HALO, w + 2 * HALO, h + 2 * HALO, corner + HALO); g.fill();
+    }
+    rrect(x - 1.5, y - 0.5, w + 3, h + 3, corner + 1); g.fillStyle = 'rgba(0,0,0,0.55)'; g.fill();
+    rrect(x - 1.5, y - 1.5, w + 3, h + 3, corner + 1); g.fillStyle = '#2b2f30'; g.fill();
+    let gr = g.createLinearGradient(0, y, 0, y + h);
+    if (lit) { gr.addColorStop(0, mix(P.creamLit, P.backlight, 0.25 * glow)); gr.addColorStop(1, mix(P.backlight, P.cream, 0.35)); }
+    else { gr.addColorStop(0, '#e8dfc9'); gr.addColorStop(1, P.creamShade); }
+    rrect(x, y, w, h, corner); g.fillStyle = gr; g.fill();
+    if (lit) {
+      const cx = x + w / 2, cy = y + h / 2;
+      gr = g.createRadialGradient(cx, cy, 0, cx, cy, w * 0.55);
+      gr.addColorStop(0, `rgba(255,255,255,${0.55 * glow})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      rrect(x + 1, y + 1, w - 2, h - 2, corner); g.fillStyle = gr; g.fill();
+    }
+    line(x + corner, y + 0.8, x + w - corner, y + 0.8, 1, `rgba(255,255,255,${lit ? 0.7 : 0.45})`);
+    rrect(x, y, w, h, corner); g.strokeStyle = rgba(P.capText, 0.45); g.lineWidth = 0.8; g.stroke();
+    const ink = lit ? '#5a4520' : P.capText;
+    g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (!sub) { font(Math.min(12, Math.max(8, h * 0.36))); g.fillText(text, x + w / 2, y + h / 2 + 0.5); }
+    else {
+      font(Math.min(15, Math.max(9, h * 0.34))); g.fillText(text, x + w / 2, y + h * 0.36);
+      font(Math.min(10, Math.max(7.5, h * 0.22))); g.fillText(sub, x + w / 2, y + h * 0.72);
+    }
+  }
+
+  function lamp(x, y, w, h, b) {
+    const cx = x + w / 2, cy = y + h / 2, R = Math.min(w, h) / 2 - 2;
+    if (b > 0.02) {
+      const gr = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.9);
+      gr.addColorStop(0, rgba(P.lampRed, 0.55 * b)); gr.addColorStop(1, rgba(P.lampRed, 0));
+      g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R * 1.9, 0, 7); g.fill();
+    }
+    let gr = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    gr.addColorStop(0, P.metalLight); gr.addColorStop(1, P.metalDark);
+    g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
+    gr = g.createRadialGradient(cx - R * 0.15, cy - R * 0.15, 0, cx - R * 0.15, cy - R * 0.15, R * 0.95);
+    gr.addColorStop(0, mix(P.lampOff, '#ff9a8f', b)); gr.addColorStop(1, mix('#2c1514', P.lampBody, b));
+    g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R * 0.78, 0, 7); g.fill();
+    g.fillStyle = `rgba(255,255,255,${0.35 + 0.3 * b})`;
+    g.beginPath(); g.ellipse(cx - R * 0.25, cy - R * 0.32, R * 0.27, R * 0.17, 0, 0, 7); g.fill();
+  }
+
+  function voiceMeter(r, active) {
+    engraved('VOICES', r.x + r.w / 2, r.y + r.h - 5, 8.5, P.legend);
+    const gap = 2, cw = (r.w - gap * 7) / 8, ch = (r.h - 11 - gap) / 2;
+    for (let i = 0; i < 16; i++) {
+      const x = r.x + (i % 8) * (cw + gap), y = r.y + Math.floor(i / 8) * (ch + gap);
+      rrect(x - 1, y - 1, cw + 2, ch + 2, 2); g.fillStyle = 'rgba(0,0,0,0.5)'; g.fill();
+      if (i < active) { rrect(x - 2, y - 2, cw + 4, ch + 4, 3); g.fillStyle = rgba(P.backlight, 0.35); g.fill(); g.fillStyle = P.creamLit; }
+      else g.fillStyle = i < 8 ? '#8e8775' : P.panelShadow;
+      rrect(x, y, cw, ch, 1.5); g.fill();
+    }
+  }
+
+  function presetBar(r) {
+    const dx = r.x + 34 + 4, dw = r.w - 34 - 34 - 3 * 46 - 8, dy = r.y + 2, dh = r.h - 4;
+    rrect(dx - 2.5, dy - 1.5, dw + 5, dh + 5, 4); g.fillStyle = 'rgba(0,0,0,0.5)'; g.fill();
+    let gr = g.createLinearGradient(0, dy - 2, 0, dy + dh + 2);
+    gr.addColorStop(0, P.metalLight); gr.addColorStop(1, P.metalDark);
+    rrect(dx - 2, dy - 2, dw + 4, dh + 4, 4); g.fillStyle = gr; g.fill();
+    rrect(dx, dy, dw, dh, 3); g.fillStyle = P.glass; g.fill();
+    gr = g.createRadialGradient(dx + dw / 2, dy + dh / 2, 0, dx + dw / 2, dy + dh / 2, dw / 2);
+    gr.addColorStop(0, rgba(P.backlight, 0.10)); gr.addColorStop(1, rgba(P.backlight, 0));
+    rrect(dx, dy, dw, dh, 3); g.fillStyle = gr; g.fill();
+    font(9); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = rgba(P.backlight, 0.7);
+    g.fillText((LAYOUT.presetCategory || 'BRASS').toUpperCase() + '  /  FACTORY', dx + 10, dy + 9.5);
+    g.font = `700 15px "DejaVu Sans Mono", Menlo, Consolas, monospace`; g.letterSpacing = '0px'; g.fillStyle = P.backlight;
+    g.fillText(LAYOUT.presetName || 'Blade Brass', dx + 10, dy + dh / 2 + 6);
+    gr = g.createLinearGradient(0, dy, 0, dy + dh / 2);
+    gr.addColorStop(0, 'rgba(255,255,255,0.08)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    rrect(dx, dy, dw, dh / 2, 3); g.fillStyle = gr; g.fill();
+    const h = r.h;
+    cap(r.x + 7 - 2 + 0, r.y + 7 - 2, 34 - 10 + 0, h - 10, false, '<');
+    let x = r.x + r.w - 34 - 3 * 46;
+    cap(x + 5, r.y + 5, 24, h - 10, false, '>'); x += 34;
+    for (const t of ['SAVE', 'REN', 'DEL']) { cap(x + 7, r.y + 7, 32, h - 14, false, t); x += 46; }
+  }
+
+  // ---------------------------------------------------------------- scene
+  const controls = [];
+  for (const s of LAYOUT.sections) for (const c of s.controls) { c.perLayer = s.perLayer; c.section = s.title; controls.push(c); }
+
+  function draw() {
+    g.setTransform(S, 0, 0, S, 0, 0);
+    drawBackground();
+    presetBar(LAYOUT.presetBar);
+    const lb = LAYOUT.learnButton; cap(lb.x, lb.y, lb.w, lb.h, state.learn, 'LEARN');
+    voiceMeter(LAYOUT.voiceMeter, state.voices);
+    const ml = LAYOUT.midiLamp; lamp(ml.x, ml.y, ml.w, ml.h, state.lamp);
+    for (const c of controls) {
+      if (c.type === 'layerSelect') { const k = c.knob; cap(k.x, k.y, k.w, k.h, c.layer === selectedLayer, c.layer === 0 ? 'I' : 'II', c.layer === 0 ? 'UPPER' : 'LOWER'); }
+      else if (c.type === 'toggle') { const k = c.knob; cap(k.x, k.y, k.w, k.h, c.norm[0] > 0.5, c.label); }
+      else drawKnobControl(c);
+    }
+  }
+
+  // ---------------------------------------------------------------- interaction
+  function hit(x, y) {
+    for (const c of controls) { const b = c.bounds; if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) return c; }
+    return null;
+  }
+  function fmt(c, n) {
+    if (c.choices.length) return c.choices[Math.round(n * (c.choices.length - 1))];
+    const v = c.min + (c.max - c.min) * n;
+    return (Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(2));
+  }
+  canvas.addEventListener('mousemove', (e) => {
+    const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (drag) {
+      const layer = drag.c.perLayer ? selectedLayer : 0;
+      const n = Math.min(1, Math.max(0, drag.start - (y - drag.y) / (drag.c.type === 'selector' ? 60 : 220)));
+      drag.c.norm[layer] = drag.c.type === 'selector' ? Math.round(n * (drag.c.choices.length - 1)) / (drag.c.choices.length - 1) : n;
+      drag.c.value[layer] = fmt(drag.c, drag.c.norm[layer]);
+      draw(); return;
+    }
+    const h = hit(x, y); if (h !== hover) { hover = h; draw(); }
+  });
+  canvas.addEventListener('mousedown', (e) => {
+    const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    const c = hit(x, y);
+    const lb = LAYOUT.learnButton;
+    if (x >= lb.x && x < lb.x + lb.w && y >= lb.y && y < lb.y + lb.h) { state.learn = !state.learn; draw(); return; }
+    if (!c) return;
+    if (c.type === 'layerSelect') { selectedLayer = c.layer; draw(); return; }
+    if (c.type === 'toggle') { c.norm[0] = c.norm[0] > 0.5 ? 0 : 1; draw(); return; }
+    drag = { c, y, start: c.norm[c.perLayer ? selectedLayer : 0] };
+  });
+  window.addEventListener('mouseup', () => { drag = null; draw(); });
+  canvas.addEventListener('dblclick', () => {
+    if (!hover || hover.min === undefined) return;
+    const layer = hover.perLayer ? selectedLayer : 0;
+    hover.norm[layer] = hover.defNorm ?? hover.norm[layer];
+    draw();
+  });
+
+  draw();
+  window.__drawn = true;
+})();
+</script></body></html>

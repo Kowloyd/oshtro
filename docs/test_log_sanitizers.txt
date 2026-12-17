@@ -1,0 +1,355 @@
+
+=== [Parameters] Table integrity: ids, ranges, defaults
+    [PASS] parameter count = 119 (globals 35 + 2 x layer 42)
+    [PASS] 119 unique ids for 119 parameters
+    [PASS] parameters with invalid range: 0
+    [PASS] parameters with default outside range: 0
+    [PASS] choice parameters whose choice count mismatches range: 0
+    [PASS] upper/lower layer parameter blocks are identical (0 mismatches)
+
+=== [Parameters] Normalisation matches JUCE NormalisableRange (skew for centre, round trip)
+    [PASS] worst normalised round-trip error = 9.56e-08 (of range)
+    [PASS] skewed parameters whose knob centre != declared centre: 0
+    [PASS] LPF cutoff at 12 o'clock = 1000.00 Hz (expected 1000 Hz)
+
+=== [Parameters] Value text formatting and numeric entry parsing
+    [PASS] u_lpf_cutoff   parse('1.2k') = 1200 -> shown as '1.20 kHz'
+    [PASS] u_lpf_cutoff   parse('350 Hz') = 350 -> shown as '350 Hz'
+    [PASS] u_aeg_attack   parse('250 ms') = 0.25 -> shown as '250 ms'
+    [PASS] u_aeg_attack   parse('1.5') = 1.5 -> shown as '1.50 s'
+    [PASS] master_vol     parse('-12 dB') = -12 -> shown as '-12.0 dB'
+    [PASS] u_feet         parse('4'') = 2 -> shown as '4''
+    [PASS] voice_mode     parse('uni') = 2 -> shown as 'UNI'
+    [PASS] u_saw          parse('35 %') = 0.35 -> shown as '35 %'
+    [PASS] u_on           parse('off') = 0 -> shown as 'OFF'
+    [PASS] ring_decay     parse('hold') = 10 -> shown as 'HOLD'
+    [PASS] u_tune         parse('-7') = -7 -> shown as '-7 st'
+    [PASS] u_pw           parse('20') = 20 -> shown as '20 %'
+    [PASS] garbage text is rejected
+
+=== [GUI] Every parameter has exactly one panel control (no hidden, no visual-only controls)
+    [PASS] controls bound to a non-existent parameter: 0
+    [PASS] parameters without a control: 0 of 119
+    [PASS] parameters with more than one control: 0
+
+=== [GUI] Panel geometry: 1100 x 760, rotary controls only, no overlaps
+    [PASS] sections/controls outside the panel or their section: 0
+    [PASS] overlapping sections or controls: 0
+    [PASS] rotary knobs: 71, rotary selectors: 7, push buttons: 4, sliders/faders: 0
+
+=== [Oscillators] Every waveform produces the correct fundamental
+    [PASS] sawtooth      fundamental 220.02 Hz (expected 220.0), RMS 0.576
+    [PASS] square        fundamental 220.02 Hz (expected 220.0), RMS 0.998
+    [PASS] pulse 25%     fundamental 220.02 Hz (expected 220.0), RMS 0.863
+    [PASS] triangle      fundamental 220.02 Hz (expected 220.0), RMS 0.577
+    [PASS] sine          fundamental 220.02 Hz (expected 220.0), RMS 0.707
+    [PASS] sub (-1 oct)  fundamental 109.98 Hz (expected 110.0), RMS 0.999
+    [PASS] noise: RMS 0.578, 79 % of energy above 10 kHz (white)
+
+=== [Oscillators] Band-limited sawtooth: PolyBLEP aliasing vs naive sawtooth
+    [PASS] alias energy: naive 26.77 %, PolyBLEP 0.701 % -> 15.8 dB less aliasing
+
+=== [Oscillators] Pulse width modulation keeps DC near zero
+    [PASS] pulse width 10 % -> DC offset 0.0000
+    [PASS] pulse width 50 % -> DC offset 0.0000
+    [PASS] pulse width 90 % -> DC offset -0.0000
+
+=== [Oversampling] Half-band decimator: pass band flat, image band rejected
+    [PASS] 10 kHz pass-band gain 0.000 dB
+    [PASS] 36 kHz (would alias to 12 kHz) rejected to -119.4 dB
+    [PASS] 4x chain: 150 kHz component rejected to -131.1 dB
+
+=== [Filters] 12 dB/oct LPF and HPF responses, resonance peak
+    [PASS] LPF @1 kHz: 125 Hz passes at -0.07 dB
+    [PASS] LPF @1 kHz: 8 kHz (3 octaves) at -36.6 dB (~ -36 dB for 12 dB/oct)
+    [PASS] HPF @1 kHz: 8 kHz passes at -0.07 dB
+    [PASS] HPF @1 kHz: 125 Hz at -36.2 dB
+    [PASS] LPF resonance 0.85: gain at cutoff 13.1 dB
+
+=== [Filters] Stability: maximum resonance, hot input, audio-rate cutoff modulation
+    [PASS] 4 s of +12 dB noise, res = 100 %, cutoff swept at 76 Hz: finite, peak 3.72
+    [PASS] ring-down after 2 s of silence: 0 (denormals flushed to exact zero)
+
+=== [Envelopes] AEG timing is exact and sample-rate independent
+    [PASS] @44100 Hz: attack 0.1000 s, decay 0.2000 s, sustain 0.500, release 0.3000 s (set 0.1/0.2/0.5/0.3)
+    [PASS] @96000 Hz: attack 0.1000 s, decay 0.2000 s, sustain 0.500, release 0.3000 s (set 0.1/0.2/0.5/0.3)
+
+=== [Envelopes] FEG follows the CS-80 path IL -> AL -> S -> IL
+    [PASS] start -0.500 (IL), peak 1.000 (AL), sustain 0.200 (S), after release -0.500 (IL)
+    [PASS] AEG retrigger during release: 0.6642 -> 0.6656 (no jump)
+
+=== [LFO] Rate, range and waveforms
+    [PASS] sine        range [-1.000, 1.000], rate 4.994 Hz (set 5 Hz)
+    [PASS] triangle    range [-1.000, 1.000], rate 4.994 Hz (set 5 Hz)
+    [PASS] saw up      range [-0.944, 0.988], rate 4.994 Hz (set 5 Hz)
+    [PASS] saw down    range [-0.988, 0.944], rate 4.994 Hz (set 5 Hz)
+    [PASS] square      range [-1.000, 1.000], rate 5.000 Hz (set 5 Hz)
+    [PASS] sample&hold range [-0.956, 0.905], rate 5.000 Hz (set 5 Hz)
+
+=== [Ring Modulator] Sidebands, carrier suppression, balance
+    [PASS] upper bus: sidebands 800+1200 Hz = 0.500, 1 kHz carrier -84.9 dB below sidebands
+    [PASS] balance -1: lower bus untouched (1 kHz = 0.500)
+
+=== [Chorus/Tremolo] Chorus widens, tremolo modulates, off is transparent
+    [PASS] off: L/R identical (difference 0.00e+00)
+    [PASS] chorus: L/R decorrelation 0.47 (relative difference)
+    [PASS] tremolo: level swing 4.77 : 1
+
+=== [Engine] Initialisation at all sample rates and block sizes
+    [PASS]  44100 Hz / block  256: silence peak 0.0e+00, note RMS 0.0409, finite
+    [PASS]  48000 Hz / block  256: silence peak 0.0e+00, note RMS 0.0409, finite
+    [PASS]  88200 Hz / block  256: silence peak 0.0e+00, note RMS 0.0409, finite
+    [PASS]  96000 Hz / block  256: silence peak 0.0e+00, note RMS 0.0409, finite
+    [PASS] 192000 Hz / block  256: silence peak 0.0e+00, note RMS 0.0409, finite
+
+=== [Engine] Output is bit-identical for any host block size (sample-accurate events)
+    [PASS] block    1 vs block 64: RMS difference 0
+    [PASS] block    7 vs block 64: RMS difference 0
+    [PASS] block  333 vs block 64: RMS difference 0
+    [PASS] block 4096 vs block 64: RMS difference 0
+
+=== [Engine] Both layers are independent signal paths
+    [PASS] upper alone RMS 0.0298, lower alone RMS 0.0513
+    [PASS] changing 4 LOWER parameters does not touch the upper layer (diff 0.00e+00)
+    [PASS] changing 3 UPPER parameters does not touch the lower layer (diff 0.00e+00)
+    [PASS] both layers = upper + lower (relative error 6.66e-07)
+    [PASS] A3: upper 8' = 220.3 Hz, lower 4' = 439.1 Hz
+
+=== [Engine] Signal flow: VCO -> HPF -> LPF -> VCA, sine bypasses the filters (CS-80)
+    [PASS] saw through LPF closed (20 Hz): -46.3 dB vs open
+    [PASS] saw C3 through HPF at 10 kHz: -25.6 dB vs open
+    [PASS] sine with LPF closed still sounds (RMS 0.100): bypasses the VCF
+
+=== [Engine] Pitch accuracy at every sample rate; feet, tune, fine, bend
+    [PASS] A4 @ 44100 Hz sample rate = 440.014 Hz
+    [PASS] A4 @ 48000 Hz sample rate = 440.040 Hz
+    [PASS] A4 @ 96000 Hz sample rate = 440.041 Hz
+    [PASS] A4 @ 192000 Hz sample rate = 440.041 Hz
+    [PASS] feet 4'     -> 880.04 Hz (expected 880.00)
+    [PASS] tune +7 st  -> 659.26 Hz (expected 659.25)
+    [PASS] fine +50 ct -> 452.86 Hz (expected 452.89)
+    [PASS] bend +2 st  -> 493.85 Hz (expected 493.88)
+
+=== [Polyphony] Voice allocation: poly limit, stealing, mono, unison, sustain pedal
+    [PASS] 8 keys held -> 8 sounding voices
+    [PASS] 12 keys held, polyphony 8 -> 8 sounding voices (4 stolen click-free)
+    [PASS] polyphony 16 -> 16 voices
+    [PASS] mono mode, 3 keys -> 1 voice
+    [PASS] unison mode, 4 voices -> 4 voices on one key
+    [PASS] sustain pedal holds a released key (held) and releases it on pedal-up (voices after: 0)
+
+=== [MIDI] Sample-accurate note start, velocity, aftertouch, mod wheel
+    [PASS] note-on at sample 300 -> first non-zero output sample 300 (incl. decimator latency)
+    [PASS] ECO 1x (no decimator): first non-zero output sample 300 (exact)
+    [PASS] velocity 0.3 vs 1.0 with Initial Level 100 %: -21.0 dB
+    [PASS] channel aftertouch -> After Brilliance: centroid 437 Hz -> 1443 Hz
+    [PASS] polyphonic aftertouch (MPE-ready path): centroid 1443 Hz
+    [PASS] mod wheel vibrato: pitch swing 45.3 Hz (wheel down: 0.0 Hz)
+
+=== [Performance] Glide (portamento + glissando) and mono legato
+    [PASS] portamento A3 -> A4: 220.0 Hz, then 314.9 Hz while gliding, arrives at 439.8 Hz
+    [PASS] glissando: 0 of 8 analysis frames between semitones
+
+=== [Modulation] LFO -> pitch, filter, amplitude; LFO delay
+    [PASS] LFO -> amplitude: level swing 97.09 : 1 (off: 1.05 : 1)
+    [PASS] LFO -> filter: spectral centroid 356 .. 3033 Hz
+    [PASS] LFO delay 1 s: vibrato swing 24.1 Hz in first 250 ms, 148.2 Hz after 1.5 s
+
+=== [Quality] Oversampling reduces aliasing of the voice (oscillators + saturating filters)
+    [PASS] inharmonic (alias) energy: ECO 1x -31.0 dB, HQ 2x -41.9 dB, ULTRA 4x -48.7 dB
+
+=== [Engine] Click-free parameter jumps and voice stealing
+    [PASS] largest step around the jump 0.0136 <= settled bright signal 0.1548 (smoothed, no click)
+    [PASS] 10 stolen notes in 0.5 s: max step 0.0039 (steady note 0.0030)
+
+=== [Engine] Stereo: layer pan and unison spread
+    [PASS] pan hard left: L 0.0989, R 0.00e+00
+    [PASS] unison x6: L/R difference 0.81 (stereo spread)
+
+=== [Engine] Factory presets render musically (WAV demo written)
+    [PASS] Init            [Init   ] RMS 0.070, peak 0.306 (no clipping)
+    [PASS] Blade Brass     [Brass  ] RMS 0.082, peak 0.382 (no clipping)
+    [PASS] Memory Strings  [Strings] RMS 0.051, peak 0.286 (no clipping)
+    [PASS] Silk Pad        [Pads   ] RMS 0.088, peak 0.454 (no clipping)
+    [PASS] Gliding Lead    [Leads  ] RMS 0.023, peak 0.094 (no clipping)
+    [PASS] Unison Bass     [Bass   ] RMS 0.055, peak 0.361 (no clipping)
+    [PASS] Ring Bells      [FX     ] RMS 0.039, peak 0.299 (no clipping)
+    [PASS] Tremolo Keys    [Keys   ] RMS 0.033, peak 0.249 (no clipping)
+    [PASS] Wah Clav        [Keys   ] RMS 0.014, peak 0.176 (no clipping)
+    [PASS] Sky Choir       [Pads   ] RMS 0.066, peak 0.266 (no clipping)
+    [PASS] Falling Sweep   [FX     ] RMS 0.062, peak 0.339 (no clipping)
+    [PASS] Organ Drawbars  [Keys   ] RMS 0.156, peak 0.674 (no clipping)
+    [PASS] wrote test_output/factory_presets_demo.wav (28.8 s)
+
+=== [Coverage] Every parameter is connected to the DSP and audibly changes the output
+    [PASS] probe performance level 0.0412
+    [PASS] master_vol          -6.0 dB -> -25.3 dB   : output change   -1.0 dB
+    [PASS] brilliance            +0.00 -> +0.80      : output change  -12.5 dB
+    [PASS] resonance             +0.00 -> +0.80      : output change   -8.5 dB
+    [PASS] quality                  2x -> 4x         : output change   -3.3 dB
+    [PASS] balance               +0.00 -> +0.80      : output change   -5.7 dB
+    [PASS] detune               6.0 ct -> 28.2 ct    : output change    2.4 dB
+    [PASS] lfo_wave               SINE -> TRI        : output change    2.6 dB
+    [PASS] lfo_rate            5.00 Hz -> 0.10 Hz    : output change    2.4 dB
+    [PASS] lfo_delay            100 ms -> 1.44 s     : output change    1.8 dB
+    [PASS] lfo_depth              80 % -> 40 %       : output change    0.1 dB
+    [PASS] lfo_pitch              30 % -> 70 %       : output change    1.8 dB
+    [PASS] lfo_filter             30 % -> 70 %       : output change   -7.7 dB
+    [PASS] lfo_amp                30 % -> 70 %       : output change  -13.0 dB
+    [PASS] lfo_sync               FREE -> KEY        : output change    2.9 dB
+    [PASS] ring_amount           100 % -> 60 %       : output change  -13.5 dB
+    [PASS] ring_freq           90.0 Hz -> 0.20 Hz    : output change   -9.3 dB
+    [PASS] ring_balance          +0.00 -> +0.80      : output change  -11.5 dB
+    [PASS] ring_mix               40 % -> 80 %       : output change   -5.6 dB
+    [PASS] ring_attack          100 ms -> 2.39 s     : output change   -6.8 dB
+    [PASS] ring_decay           1.00 s -> 5.45 s     : output change  -17.3 dB
+    [PASS] kbd_brill_low         +0.00 -> +0.80      : output change  -21.3 dB
+    [PASS] kbd_brill_high        +0.00 -> +0.80      : output change  -17.2 dB
+    [PASS] kbd_level_low         +0.00 -> +0.80      : output change   -6.0 dB
+    [PASS] kbd_level_high        +0.00 -> +0.80      : output change   -5.6 dB
+    [PASS] fx_mode              CHORUS -> TREM       : output change   -5.0 dB
+    [PASS] fx_rate             0.60 Hz -> 5.25 Hz    : output change   -2.7 dB
+    [PASS] fx_depth               50 % -> 90 %       : output change   -2.9 dB
+    [PASS] voice_mode             POLY -> MONO       : output change   -0.1 dB
+    [PASS] voices                    8 -> 1          : output change   -4.2 dB
+    [PASS] unison_detune       12.0 ct -> 32.0 ct    : output change    8.6 dB
+    [PASS] glide_time            50 ms -> 1.20 s     : output change   -0.6 dB
+    [PASS] glide_mode            PORTA -> GLISS      : output change    0.1 dB
+    [PASS] bend_range             2 st -> 12 st      : output change    2.7 dB
+    [PASS] at_vibrato             50 % -> 90 %       : output change   -1.1 dB
+    [PASS] mw_vibrato             50 % -> 90 %       : output change   -1.2 dB
+    [PASS] u_on                     ON -> OFF        : output change   -3.8 dB
+    [PASS] u_volume               60 % -> 20 %       : output change   -7.3 dB
+    [PASS] u_pan                 +0.00 -> +0.80      : output change   -8.5 dB
+    [PASS] u_feet                   8' -> 4'         : output change   -0.8 dB
+    [PASS] u_tune                +0 st -> +10 st     : output change   -0.6 dB
+    [PASS] u_fine              +0.0 ct -> +40.0 ct   : output change   -0.8 dB
+    [PASS] u_drift                30 % -> 70 %       : output change  -10.6 dB
+    [PASS] u_pw                   40 % -> 76 %       : output change  -10.8 dB
+    [PASS] u_pwm_rate          4.00 Hz -> 0.17 Hz    : output change  -15.5 dB
+    [PASS] u_pwm_depth            30 % -> 70 %       : output change  -14.5 dB
+    [PASS] u_saw                  30 % -> 70 %       : output change  -11.1 dB
+    [PASS] u_square               25 % -> 65 %       : output change   -8.4 dB
+    [PASS] u_pulse                25 % -> 65 %       : output change   -8.9 dB
+    [PASS] u_tri                  25 % -> 65 %       : output change  -11.5 dB
+    [PASS] u_sine                 25 % -> 65 %       : output change   -7.2 dB
+    [PASS] u_sub                  25 % -> 65 %       : output change  -10.5 dB
+    [PASS] u_noise                10 % -> 50 %       : output change  -20.6 dB
+    [PASS] u_hpf_cutoff         120 Hz -> 3.05 kHz   : output change   -6.7 dB
+    [PASS] u_hpf_res              30 % -> 70 %       : output change  -12.9 dB
+    [PASS] u_lpf_cutoff       1.80 kHz -> 29.8 Hz    : output change   -6.6 dB
+    [PASS] u_lpf_res              35 % -> 75 %       : output change  -17.2 dB
+    [PASS] u_key_track            50 % -> 90 %       : output change  -13.1 dB
+    [PASS] u_feg_il              -0.20 -> +0.60      : output change  -16.0 dB
+    [PASS] u_feg_al              +0.60 -> -0.20      : output change  -11.2 dB
+    [PASS] u_feg_attack          80 ms -> 2.51 s     : output change  -10.7 dB
+    [PASS] u_feg_decay          300 ms -> 4.26 s     : output change  -12.6 dB
+    [PASS] u_feg_sustain         +0.10 -> -0.70      : output change   -7.9 dB
+    [PASS] u_feg_release        300 ms -> 4.26 s     : output change  -32.2 dB
+    [PASS] u_feg_amount           50 % -> 90 %       : output change  -14.2 dB
+    [PASS] u_peg_amount        +2.0 st -> -17.2 st   : output change   -1.8 dB
+    [PASS] u_peg_attack          50 ms -> 2.04 s     : output change   -1.7 dB
+    [PASS] u_peg_decay          200 ms -> 3.50 s     : output change   -1.9 dB
+    [PASS] u_peg_sustain          30 % -> 70 %       : output change   -2.1 dB
+    [PASS] u_peg_release        200 ms -> 3.50 s     : output change  -16.8 dB
+    [PASS] u_aeg_attack          20 ms -> 1.40 s     : output change   -7.7 dB
+    [PASS] u_aeg_decay          300 ms -> 4.26 s     : output change  -11.7 dB
+    [PASS] u_aeg_sustain          60 % -> 20 %       : output change   -9.3 dB
+    [PASS] u_aeg_release        300 ms -> 4.26 s     : output change   -7.7 dB
+    [PASS] u_vel_brilliance       50 % -> 90 %       : output change  -22.8 dB
+    [PASS] u_vel_level            50 % -> 90 %       : output change  -11.2 dB
+    [PASS] u_at_brilliance        50 % -> 90 %       : output change  -23.0 dB
+    [PASS] u_at_level             50 % -> 90 %       : output change  -20.1 dB
+    [PASS] l_on                     ON -> OFF        : output change   -2.6 dB
+    [PASS] l_volume               60 % -> 20 %       : output change   -6.1 dB
+    [PASS] l_pan                 +0.00 -> +0.80      : output change   -7.5 dB
+    [PASS] l_feet                   4' -> 2'         : output change    0.3 dB
+    [PASS] l_tune                +0 st -> +10 st     : output change   -0.1 dB
+    [PASS] l_fine              +0.0 ct -> +40.0 ct   : output change    0.4 dB
+    [PASS] l_drift                30 % -> 70 %       : output change   -6.6 dB
+    [PASS] l_pw                   40 % -> 76 %       : output change  -10.1 dB
+    [PASS] l_pwm_rate          4.00 Hz -> 0.17 Hz    : output change  -15.0 dB
+    [PASS] l_pwm_depth            30 % -> 70 %       : output change  -14.2 dB
+    [PASS] l_saw                  30 % -> 70 %       : output change  -10.6 dB
+    [PASS] l_square               25 % -> 65 %       : output change   -7.2 dB
+    [PASS] l_pulse                25 % -> 65 %       : output change   -7.7 dB
+    [PASS] l_tri                  25 % -> 65 %       : output change  -10.4 dB
+    [PASS] l_sine                 25 % -> 65 %       : output change   -7.4 dB
+    [PASS] l_sub                  25 % -> 65 %       : output change   -7.8 dB
+    [PASS] l_noise                10 % -> 50 %       : output change  -20.7 dB
+    [PASS] l_hpf_cutoff         120 Hz -> 3.05 kHz   : output change   -5.3 dB
+    [PASS] l_hpf_res              30 % -> 70 %       : output change  -13.8 dB
+    [PASS] l_lpf_cutoff       1.80 kHz -> 29.8 Hz    : output change   -5.4 dB
+    [PASS] l_lpf_res              35 % -> 75 %       : output change  -14.0 dB
+    [PASS] l_key_track            50 % -> 90 %       : output change  -13.4 dB
+    [PASS] l_feg_il              -0.20 -> +0.60      : output change  -16.3 dB
+    [PASS] l_feg_al              +0.60 -> -0.20      : output change  -11.3 dB
+    [PASS] l_feg_attack          80 ms -> 2.51 s     : output change  -10.7 dB
+    [PASS] l_feg_decay          300 ms -> 4.26 s     : output change  -12.1 dB
+    [PASS] l_feg_sustain         +0.10 -> -0.70      : output change   -6.9 dB
+    [PASS] l_feg_release        300 ms -> 4.26 s     : output change  -30.9 dB
+    [PASS] l_feg_amount           50 % -> 90 %       : output change  -13.6 dB
+    [PASS] l_peg_amount        +2.0 st -> -17.2 st   : output change   -0.6 dB
+    [PASS] l_peg_attack          50 ms -> 2.04 s     : output change    0.3 dB
+    [PASS] l_peg_decay          200 ms -> 3.50 s     : output change   -0.7 dB
+    [PASS] l_peg_sustain          30 % -> 70 %       : output change   -0.6 dB
+    [PASS] l_peg_release        200 ms -> 3.50 s     : output change  -12.7 dB
+    [PASS] l_aeg_attack          20 ms -> 1.40 s     : output change   -6.8 dB
+    [PASS] l_aeg_decay          300 ms -> 4.26 s     : output change  -10.6 dB
+    [PASS] l_aeg_sustain          60 % -> 20 %       : output change   -8.0 dB
+    [PASS] l_aeg_release        300 ms -> 4.26 s     : output change   -5.5 dB
+    [PASS] l_vel_brilliance       50 % -> 90 %       : output change  -18.8 dB
+    [PASS] l_vel_level            50 % -> 90 %       : output change  -10.1 dB
+    [PASS] l_at_brilliance        50 % -> 90 %       : output change  -19.6 dB
+    [PASS] l_at_level             50 % -> 90 %       : output change  -18.8 dB
+    [PASS] 0 of 119 parameters have no audible effect
+
+=== [MIDI] CC map: defaults, MIDI Learn, reserved controllers, serialisation
+    [PASS] defaults: CC74 -> brilliance, CC7 -> master_vol
+    [PASS] learn: CC64 ignored (reserved), CC21 bound to l_lpf_cutoff, learn disarmed
+    [PASS] re-learn moves the parameter from CC21 to CC22
+    [PASS] serialise/deserialise: '5=glide_time;7=master_vol;8=balance;22=l_lpf_cutoff;71=reson' (0 mismatches)
+    [PASS] CC value 64 on LPF cutoff = 1034 Hz (knob centre)
+
+=== [Presets] Factory bank is valid and complete
+    [PASS] unknown ids referenced by factory presets: 0
+    [PASS] 12 factory presets
+    [PASS] 8 categories: Bass Brass FX Init Keys Leads Pads Strings 
+
+=== [Presets] Save, load, rename, delete, browse (user presets)
+    [PASS] save 'My Brass' -> ok
+    [PASS] save 'Night Pad' -> ok
+    [PASS] saving over a factory name is refused: "A factory preset with this name exists. Choose another name."
+    [PASS] list: 12 factory + 2 user presets
+    [PASS] load restores all 119 parameters exactly (0 differences)
+    [PASS] rename -> 'My Brass II' ok
+    [PASS] renamed preset keeps its sound
+    [PASS] factory presets are read-only ("Factory presets cannot be renamed." / "Factory presets cannot be deleted.")
+    [PASS] delete -> 13 presets remain (12 factory + 1 user)
+    [PASS] next/previous wrap around the 13 presets
+    [PASS] a new PresetManager finds the saved user preset on disk
+
+=== [Presets] Complete instrument state round trip; forward/backward compatibility
+    [PASS] 20 random complete states (both layers + globals) restored bit-exactly (worst: 0 differences)
+    [PASS] unknown ids ignored, missing ids take defaults
+    [PASS] foreign files are rejected
+    [PASS] audio of original vs restored state: difference 0.00e+00
+
+=== [Realtime] No heap allocation inside process() (notes, CCs, parameter changes, presets)
+    [PASS] heap allocations during 2000 audio blocks (~21 s) with notes/CC/bend/mode/quality changes: 0
+
+=== [Realtime] CPU load: 16 voices x 2 layers at every quality setting
+    [PASS] ECO 1x  : 16 voices (32 layer voices) -> 31.0 % of one CPU core (1.55 s for 5.0 s audio)
+    [PASS] HQ 2x   : 16 voices (32 layer voices) -> 58.5 % of one CPU core (2.92 s for 5.0 s audio)
+    [PASS] ULTRA 4x: 16 voices (32 layer voices) -> 119.6 % of one CPU core (5.97 s for 5.0 s audio)
+
+=== [Realtime] Denormal protection and long-run stability
+    [PASS] 30 s after release: 0 active voices, output peak 0.0e+00 (tail peak 0.0e+00)
+    [PASS] idle block cost after a resonant release tail 98.19 us vs never-played engine 94.21 us (no denormal slow-down)
+    [PASS] 2 min random notes, max resonance + ring mod + noise: finite, peak 1.71
+
+==================================================================
+ TEST CASES: 37   FAILED CASES: 0   CHECKS: 275   FAILED CHECKS: 0   (76.5 s)
+ RESULT: ALL TESTS PASSED
+==================================================================
+exit=0
