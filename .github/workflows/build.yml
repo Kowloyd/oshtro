@@ -83,7 +83,7 @@ jobs:
             Linux)   asset=pluginval_Linux.zip;   exe=./pluginval ;;
           esac
           curl -fsSL -o pluginval.zip "https://github.com/Tracktion/pluginval/releases/latest/download/$asset"
-          unzip -q -o pluginval.zip
+          if [ "${{ runner.os }}" = "Windows" ]; then 7z x -y pluginval.zip > /dev/null; else unzip -q -o pluginval.zip; fi
           chmod +x "$exe" || true
           "$exe" --strictness-level 10 --validate-in-process --skip-gui-tests --timeout-ms 600000 \
                  --validate build/OSHTRO_artefacts/Release/VST3/OSHTRO.vst3

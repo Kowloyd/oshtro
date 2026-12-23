@@ -321,6 +321,14 @@ void OshtroProcessor::setStateInformation (const void* data, int sizeInBytes)
     const auto tree = juce::ValueTree::fromXml (*xml);
     suppressModified = true;
     apvts.replaceState (tree);
+    // APVTS skips a parameter whose logical value is unchanged, which can leave an on/off parameter at an
+    // in-between normalised value (e.g. 0.28 = "off"). Snap every parameter to its exact logical value.
+    for (auto* p : parameters)
+    {
+        const float snapped = p->convertTo0to1 (p->convertFrom0to1 (p->getValue()));
+        if (std::abs (snapped - p->getValue()) > 1.0e-6f)
+            p->setValueNotifyingHost (snapped);
+    }
     suppressModified = false;
 
     if (tree.hasProperty ("midiMap"))
