@@ -1,7 +1,7 @@
 
 === [Parameters] Table integrity: ids, ranges, defaults
-    [PASS] parameter count = 119 (globals 35 + 2 x layer 42)
-    [PASS] 119 unique ids for 119 parameters
+    [PASS] parameter count = 120 (globals 36 + 2 x layer 42)
+    [PASS] 120 unique ids for 120 parameters
     [PASS] parameters with invalid range: 0
     [PASS] parameters with default outside range: 0
     [PASS] choice parameters whose choice count mismatches range: 0
@@ -29,13 +29,13 @@
 
 === [GUI] Every parameter has exactly one panel control (no hidden, no visual-only controls)
     [PASS] controls bound to a non-existent parameter: 0
-    [PASS] parameters without a control: 0 of 119
+    [PASS] parameters without a control: 0 of 120
     [PASS] parameters with more than one control: 0
 
 === [GUI] Panel geometry: 1100 x 760, rotary controls only, no overlaps
     [PASS] sections/controls outside the panel or their section: 0
     [PASS] overlapping sections or controls: 0
-    [PASS] rotary knobs: 71, rotary selectors: 7, push buttons: 4, sliders/faders: 0
+    [PASS] rotary knobs: 71, rotary selectors: 7, push buttons: 5, sliders/faders: 0
 
 === [Oscillators] Every waveform produces the correct fundamental
     [PASS] sawtooth      fundamental 220.02 Hz (expected 220.0), RMS 0.576
@@ -146,6 +146,12 @@
     [PASS] polyphonic aftertouch (MPE-ready path): centroid 1443 Hz
     [PASS] mod wheel vibrato: pitch swing 45.3 Hz (wheel down: 0.0 Hz)
 
+=== [MIDI] MPE: per-note pitch bend, pressure and timbre on member channels
+    [PASS] ch 2 note stays at 220 Hz (0.142), ch 3 note bent to E5 659 Hz (0.142), E4 residue 0.0000
+    [PASS] MPE off: channel-3 bend moves every note by +0.5 st (A3 -> 226.4 Hz, level 0.142)
+    [PASS] member-channel CC74: centroid 352 Hz -> 693 Hz
+    [PASS] same note on channels 2 and 3, note-off on ch 2: 1 voice still held
+
 === [Performance] Glide (portamento + glissando) and mono legato
     [PASS] portamento A3 -> A4: 220.0 Hz, then 314.9 Hz while gliding, arrives at 439.8 Hz
     [PASS] glissando: 0 of 8 analysis frames between semitones
@@ -179,7 +185,26 @@
     [PASS] Sky Choir       [Pads   ] RMS 0.066, peak 0.266 (no clipping)
     [PASS] Falling Sweep   [FX     ] RMS 0.062, peak 0.339 (no clipping)
     [PASS] Organ Drawbars  [Keys   ] RMS 0.156, peak 0.674 (no clipping)
-    [PASS] wrote test_output/factory_presets_demo.wav (28.8 s)
+    [PASS] Init Dual       [Init   ] RMS 0.102, peak 0.467 (no clipping)
+    [PASS] Neon Fanfare    [Brass  ] RMS 0.066, peak 0.292 (no clipping)
+    [PASS] Soft Horns      [Brass  ] RMS 0.067, peak 0.295 (no clipping)
+    [PASS] Analog Ensemble [Strings] RMS 0.066, peak 0.375 (no clipping)
+    [PASS] Cello Section   [Strings] RMS 0.079, peak 0.411 (no clipping)
+    [PASS] Polar Drift     [Pads   ] RMS 0.052, peak 0.273 (no clipping)
+    [PASS] Glass Choir     [Pads   ] RMS 0.088, peak 0.424 (no clipping)
+    [PASS] Slow Bloom      [Pads   ] RMS 0.060, peak 0.304 (no clipping)
+    [PASS] Breathing Pad (MPE) [Pads   ] RMS 0.058, peak 0.297 (no clipping)
+    [PASS] Siren Lead      [Leads  ] RMS 0.033, peak 0.154 (no clipping)
+    [PASS] Mono Whistle    [Leads  ] RMS 0.066, peak 0.133 (no clipping)
+    [PASS] Expressive Lead (MPE) [Leads  ] RMS 0.056, peak 0.290 (no clipping)
+    [PASS] Rubber Bass     [Bass   ] RMS 0.037, peak 0.175 (no clipping)
+    [PASS] Sub Pulse       [Bass   ] RMS 0.088, peak 0.363 (no clipping)
+    [PASS] Chime Piano     [Keys   ] RMS 0.048, peak 0.322 (no clipping)
+    [PASS] Velvet EP       [Keys   ] RMS 0.025, peak 0.193 (no clipping)
+    [PASS] Ring Storm      [FX     ] RMS 0.045, peak 0.260 (no clipping)
+    [PASS] Wind Noise      [FX     ] RMS 0.035, peak 0.260 (no clipping)
+    [PASS] Space Drone     [FX     ] RMS 0.037, peak 0.186 (no clipping)
+    [PASS] wrote test_output/factory_presets_demo.wav (74.4 s)
 
 === [Coverage] Every parameter is connected to the DSP and audibly changes the output
     [PASS] probe performance level 0.0412
@@ -218,6 +243,7 @@
     [PASS] bend_range             2 st -> 12 st      : output change    2.7 dB
     [PASS] at_vibrato             50 % -> 90 %       : output change   -1.1 dB
     [PASS] mw_vibrato             50 % -> 90 %       : output change   -1.2 dB
+    [PASS] mpe                     OFF -> ON         : output change    4.2 dB
     [PASS] u_on                     ON -> OFF        : output change   -3.8 dB
     [PASS] u_volume               60 % -> 20 %       : output change   -7.3 dB
     [PASS] u_pan                 +0.00 -> +0.80      : output change   -8.5 dB
@@ -302,7 +328,7 @@
     [PASS] l_vel_level            50 % -> 90 %       : output change  -10.1 dB
     [PASS] l_at_brilliance        50 % -> 90 %       : output change  -19.6 dB
     [PASS] l_at_level             50 % -> 90 %       : output change  -18.8 dB
-    [PASS] 0 of 119 parameters have no audible effect
+    [PASS] 0 of 120 parameters have no audible effect
 
 === [MIDI] CC map: defaults, MIDI Learn, reserved controllers, serialisation
     [PASS] defaults: CC74 -> brilliance, CC7 -> master_vol
@@ -313,20 +339,20 @@
 
 === [Presets] Factory bank is valid and complete
     [PASS] unknown ids referenced by factory presets: 0
-    [PASS] 12 factory presets
+    [PASS] 31 factory presets
     [PASS] 8 categories: Bass Brass FX Init Keys Leads Pads Strings 
 
 === [Presets] Save, load, rename, delete, browse (user presets)
     [PASS] save 'My Brass' -> ok
     [PASS] save 'Night Pad' -> ok
     [PASS] saving over a factory name is refused: "A factory preset with this name exists. Choose another name."
-    [PASS] list: 12 factory + 2 user presets
-    [PASS] load restores all 119 parameters exactly (0 differences)
+    [PASS] list: 31 factory + 2 user presets
+    [PASS] load restores all 120 parameters exactly (0 differences)
     [PASS] rename -> 'My Brass II' ok
     [PASS] renamed preset keeps its sound
     [PASS] factory presets are read-only ("Factory presets cannot be renamed." / "Factory presets cannot be deleted.")
-    [PASS] delete -> 13 presets remain (12 factory + 1 user)
-    [PASS] next/previous wrap around the 13 presets
+    [PASS] delete -> 32 presets remain (31 factory + 1 user)
+    [PASS] next/previous wrap around the 32 presets
     [PASS] a new PresetManager finds the saved user preset on disk
 
 === [Presets] Complete instrument state round trip; forward/backward compatibility
@@ -339,17 +365,17 @@
     [PASS] heap allocations during 2000 audio blocks (~21 s) with notes/CC/bend/mode/quality changes: 0
 
 === [Realtime] CPU load: 16 voices x 2 layers at every quality setting
-    [PASS] ECO 1x  : 16 voices (32 layer voices) -> 31.0 % of one CPU core (1.55 s for 5.0 s audio)
-    [PASS] HQ 2x   : 16 voices (32 layer voices) -> 58.5 % of one CPU core (2.92 s for 5.0 s audio)
-    [PASS] ULTRA 4x: 16 voices (32 layer voices) -> 119.6 % of one CPU core (5.97 s for 5.0 s audio)
+    [PASS] ECO 1x  : 16 voices (32 layer voices) -> 31.3 % of one CPU core (1.56 s for 5.0 s audio)
+    [PASS] HQ 2x   : 16 voices (32 layer voices) -> 62.9 % of one CPU core (3.14 s for 5.0 s audio)
+    [PASS] ULTRA 4x: 16 voices (32 layer voices) -> 133.2 % of one CPU core (6.65 s for 5.0 s audio)
 
 === [Realtime] Denormal protection and long-run stability
     [PASS] 30 s after release: 0 active voices, output peak 0.0e+00 (tail peak 0.0e+00)
-    [PASS] idle block cost after a resonant release tail 98.19 us vs never-played engine 94.21 us (no denormal slow-down)
+    [PASS] idle block cost after a resonant release tail 114.03 us vs never-played engine 103.41 us (no denormal slow-down)
     [PASS] 2 min random notes, max resonance + ring mod + noise: finite, peak 1.71
 
 ==================================================================
- TEST CASES: 37   FAILED CASES: 0   CHECKS: 275   FAILED CHECKS: 0   (76.5 s)
+ TEST CASES: 38   FAILED CASES: 0   CHECKS: 299   FAILED CHECKS: 0   (93.7 s)
  RESULT: ALL TESTS PASSED
 ==================================================================
 exit=0

@@ -12,9 +12,13 @@ Dodato
 * CI: `pluginval` (strictness 10) za VST3 na macOS, Windows i Linux.
 * Dokumentacija: `docs/USER_GUIDE.md`, ovaj changelog.
 
-Napomena
-* Izmjene 1.0.0 nisu kompajlirane ni testirane (po dogovoru). Commitovi su označeni `[skip ci]`;
-  build se pokreće ručno: GitHub → Actions → *build* → *Run workflow*.
+Ispravljeno
+* Vraćanje stanja on/off parametara (pronašao `pluginval`): poslije `setStateInformation` svaki parametar
+  se postavlja na tačnu logičku vrijednost.
+* CI: `pluginval` se na Windowsu raspakuje sa 7z.
+
+Provjereno
+* 38 testova / 299 provjera, ASan/UBSan/LSan čisto; plugin + `pluginval` (nivo 10) SUCCESS na Linux i Windows.
 
 ## 0.1.0 — 2026-12-17
 

@@ -8,6 +8,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      macos_runner:
+        description: "macOS runner label (macos-15-intel, macos-15, macos-14 ...)"
+        required: false
+        default: macos-15-intel
 
 jobs:
   tests:
@@ -15,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15-intel, windows-latest]
+        os: [ubuntu-latest, "${{ inputs.macos_runner || 'macos-15-intel' }}", windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -35,7 +40,7 @@ jobs:
         include:
           - name: macOS
             # Intel runner: GitHub's arm64 macOS pool is often saturated. The build is still Universal (arm64 + x86_64).
-            os: macos-15-intel
+            os: ${{ inputs.macos_runner || 'macos-15-intel' }}
             targets: OSHTRO_AU OSHTRO_VST3 OSHTRO_Standalone
             extra: -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
           - name: Windows

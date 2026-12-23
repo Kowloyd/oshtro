@@ -1,19 +1,26 @@
 # OSHTRO — izvještaj o testiranju
 
-> **Status verzije 1.0.0:** brojevi ispod su rezultati verzije **0.1** (commit `8ccbc13`), kompajlirane i
-> testirane lokalno i na GitHub Actions. Izmjene u 1.0.0 (MPE, Quality bez klika, animacija knobova,
-> 19 novih fabričkih preseta) po dogovoru **nisu kompajlirane ni pokrenute**. Za njih su dodati testovi
-> (`MIDI / MPE ...`, MPE kontekst u testu pokrivenosti parametara), a ID-jevi i opsezi svih vrijednosti u
-> fabričkim presetima provjereni su skriptom nad tabelom parametara. Prvi sljedeći build (ručno pokretanje
-> GitHub Actions → *build* → *Run workflow*) treba potvrditi da sve prolazi; očekivani broj parametara je 120.
+## Verzija 1.0.0 (commit `24820cb`)
+
+* **Jezgro, lokalno** (GCC 13, Release): 0 upozorenja uz `-Wall -Wextra -Wpedantic -Wshadow -Wconversion`;
+  **38 test slučajeva / 299 provjera — sve prolaze**, uključujući novi MPE test i pokrivenost svih
+  **120 parametara** (svaki mijenja izlaz; MPE: +4,2 dB razlike).
+* **Sanitizeri** (ASan + UBSan + LSan): svi testovi prolaze, 0 memorijskih grešaka, 0 curenja.
+* **GitHub Actions**: testovi prolaze na Linux i Windows; plugin se kompajlira na **Linux** i **Windows**,
+  a **`pluginval` na najstrožem nivou (10)** prolazi na oba (SUCCESS). Prvi `pluginval` prolaz je otkrio
+  grešku u vraćanju stanja on/off parametara (MPE) — ispravljeno u `24820cb`.
+* MPE dokazi: nota na kanalu 2 ostaje na 220 Hz dok se nota na kanalu 3 savija na 659 Hz; CC74 sa member
+  kanala pomjera centroid 352 → 693 Hz; note-off na kanalu 2 ne gasi istu notu na kanalu 3.
+
+## Verzija 0.1.0 (detaljni dokazi ispod)
 
 **Rezultat:** 37 test slučajeva, 275 provjera — **sve prolaze** (Release, GCC 13.3, Linux x86-64, 48 kHz).
 Isti testovi sa **AddressSanitizer + UndefinedBehaviorSanitizer + LeakSanitizer**: sve prolaze,
 0 memorijskih grešaka, 0 curenja memorije, 0 nedefinisanog ponašanja (`test_log_sanitizers.txt`).
 Kod jezgra se kompajlira bez ijednog upozorenja uz `-Wall -Wextra -Wpedantic -Wshadow -Wconversion`.
 
-Kompletan log sa izmjerenim vrijednostima: [`test_log.txt`](test_log.txt).
-Zvučni dokaz: `factory_presets_demo.wav` (svih 12 fabričkih preseta, generisano testom).
+Kompletan log v1.0 sa izmjerenim vrijednostima: [`test_log.txt`](test_log.txt) (sanitizeri: `test_log_sanitizers.txt`).
+Zvučni dokaz: `factory_presets_demo.wav` (svih 31 fabričkih preseta v1.0, generisano testom).
 
 > **JUCE plugin (GitHub Actions):** kompajlira se na macOS (Universal AU + VST3 + Standalone),
 > Windows (VST3 + Standalone) i Linux (VST3 + Standalone). Apple `auval` validacija AU plugina:
