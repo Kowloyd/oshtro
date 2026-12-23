@@ -46,8 +46,10 @@ public:
     void process (float* left, float* right, int numSamples, const MidiEvent* events, int numEvents) noexcept;
 
     // ---- direct performance API (used by tests; the plugin goes through MidiEvent)
-    void noteOn (int note, float velocity) noexcept;
-    void noteOff (int note) noexcept;
+    /** channel: MIDI channel 1..16 (relevant only in MPE mode). */
+    void noteOn (int note, float velocity, int channel = 1) noexcept;
+    /** channel <= 0 releases the note on every channel. */
+    void noteOff (int note, int channel = 0) noexcept;
     void allNotesOff() noexcept;
     void allSoundOff() noexcept;
 
@@ -65,6 +67,7 @@ private:
     void controlUpdate() noexcept;
     void buildContext() noexcept;
     void renderVoices (int start, int length) noexcept;
+    void applyOversampling() noexcept;
     void processSubBlock (float* left, float* right, int numSamples, const MidiEvent* events, int numEvents) noexcept;
 
     // voice allocation
@@ -87,6 +90,8 @@ private:
     double sampleRate = 48000.0;
     int maxBlock = 512;
     int oversampling = 2;
+    int pendingOversampling = 2;
+    float qualityGain = 1.0f, qualityStep = 0.005f;   // click-free Quality switching
     int tickCounter = 0;
     unsigned long long ageCounter = 0;
 
@@ -111,6 +116,12 @@ private:
     // performance state
     float pitchBend = 0.0f, modWheelTarget = 0.0f, modWheel = 0.0f, channelPressure = 0.0f;
     std::array<float, 128> polyPressure {};
+    // MPE per member channel (index = MIDI channel 0..16)
+    std::array<float, 17> mpeBendSemis {}, mpePressure {}, mpeTimbre {};
+    std::array<int, 128> heldChannel {};
+    int noteChannel = 1;
+    bool mpeOn() const noexcept { return target[(size_t) gIndex (GP::Mpe)] > 0.5f; }
+    static constexpr float kMpeBendRange = 48.0f;   // MPE default per-note pitch bend range (semitones)
     bool sustainPedal = false;
     std::array<int, 128> heldStack {};
     std::array<float, 128> heldVelocity {};

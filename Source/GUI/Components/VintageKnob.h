@@ -55,7 +55,12 @@ public:
     void mouseDown (const juce::MouseEvent&) override;
     void mouseEnter (const juce::MouseEvent&) override;
     void mouseExit (const juce::MouseEvent&) override;
+    void valueChanged() override;
     juce::String getTextFromValue (double value) override;
+
+    /** Visual glide of the pointer towards the parameter value (preset loads, automation, MIDI CC).
+        Called by the editor's 60 Hz timer; direct mouse interaction is never delayed. */
+    void animate();
     double getValueFromText (const juce::String& text) override;
 
     /** Shared drawing routines (also used by the preview documentation). */
@@ -76,6 +81,7 @@ private:
     bool learnArmed = false;
     int learnCC = -1;
     bool hovering = false;
+    float shownProportion = -1.0f;   // drawn position (0..1), < 0 = not initialised
     std::unique_ptr<juce::TextEditor> valueEditor;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VintageKnob)

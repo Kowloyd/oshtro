@@ -1,4 +1,11 @@
-# OSHTRO — izvještaj o testiranju (faza: univerzalni kod)
+# OSHTRO — izvještaj o testiranju
+
+> **Status verzije 1.0.0:** brojevi ispod su rezultati verzije **0.1** (commit `8ccbc13`), kompajlirane i
+> testirane lokalno i na GitHub Actions. Izmjene u 1.0.0 (MPE, Quality bez klika, animacija knobova,
+> 19 novih fabričkih preseta) po dogovoru **nisu kompajlirane ni pokrenute**. Za njih su dodati testovi
+> (`MIDI / MPE ...`, MPE kontekst u testu pokrivenosti parametara), a ID-jevi i opsezi svih vrijednosti u
+> fabričkim presetima provjereni su skriptom nad tabelom parametara. Prvi sljedeći build (ručno pokretanje
+> GitHub Actions → *build* → *Run workflow*) treba potvrditi da sve prolazi; očekivani broj parametara je 120.
 
 **Rezultat:** 37 test slučajeva, 275 provjera — **sve prolaze** (Release, GCC 13.3, Linux x86-64, 48 kHz).
 Isti testovi sa **AddressSanitizer + UndefinedBehaviorSanitizer + LeakSanitizer**: sve prolaze,

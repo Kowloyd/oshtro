@@ -16,7 +16,7 @@ organizacija GUI-ja, moduli i veze, tehnički rizici).
  │  PluginProcessor          APVTS (iz ParameterDefs)     PluginEditor (FrontPanel 1100×760)              │
  │  MidiBuffer → MidiEvent   state XML + MIDI mapa        VintageKnob · BacklitButton · PresetBar · Lamp   │
  └───────────────┬──────────────────────────┬───────────────────────────────┬──────────────────────────────┘
-                 │ float[119] + MidiEvent[]  │ PresetData                     │ LayoutSpec
+                 │ float[120] + MidiEvent[]  │ PresetData                     │ LayoutSpec
  ┌───────────────▼──────────────────────────▼───────────────────────────────▼──────────────────────────────┐
  │                                oshtro_core  (čisti C++17, bez JUCE)                                       │
  │  Core/SynthEngine     DSP/*      Parameters/ParameterDefs     MIDI/MidiCCMap     Presets/*     GUI/LayoutSpec│
@@ -29,7 +29,7 @@ Zašto ovako:
   Kompajlira se identično na Windows, macOS (Intel i Apple Silicon) i Linux.
 * **Provjerljivost** — sav DSP, parametri, MIDI mapa i preset sistem testiraju se bez hosta i bez JUCE-a
   (`oshtro_tests`, 37 test slučajeva / 275 provjera, vidi `docs/TEST_REPORT.md`).
-* **Jedan izvor istine** — `Parameters/ParameterDefs.h` definiše svih 119 parametara jednom. Iz te tabele
+* **Jedan izvor istine** — `Parameters/ParameterDefs.h` definiše svih 120 parametara jednom. Iz te tabele
   nastaju: APVTS parametri hosta, DSP indeksi, preset format, MIDI CC konverzija, tekst vrijednosti,
   numerički unos i GUI kontrole. Nemoguće je dodati parametar koji nije povezan.
 
@@ -49,7 +49,7 @@ OSHTRO/
 │   │   └── Utilities/             DspMath (smoother, DC blocker, RNG, softClip), Decimator (half-band 2x/4x)
 │   ├── Parameters/                ParameterDefs — tabela parametara, opsezi, skew, formatiranje, parsiranje
 │   ├── MIDI/                      MidiCCMap — CC mapiranje + MIDI Learn (lock-free)
-│   ├── Presets/                   PresetManager + FactoryPresets (12 fabričkih, 8 kategorija)
+│   ├── Presets/                   PresetManager + FactoryPresets (31 fabrički, 8 kategorija)
 │   ├── GUI/                       LayoutSpec (bez JUCE), Palette, LookAndFeel, PluginEditor
 │   │   └── Components/            VintageKnob, BacklitButton (+PilotLamp, VoiceMeter), PresetBar, PanelBackground
 │   └── Plugin/                    PluginProcessor (APVTS, state, MIDI, preset most)
@@ -127,12 +127,14 @@ je nezavisna od veličine host bloka. Test potvrđuje da je izlaz **bit-identič
 * **Ekspresija**: velocity → Initial Brilliance/Level, channel i **polifoni** aftertouch → After
   Brilliance/Level i vibrato, mod wheel → vibrato, pitch bend (0–24 st), keyboard control (brilliance i
   nivo za niski/visoki dio klavijature), sustain pedala.
-* **MPE spremnost**: `MidiEvent` nosi kanal, a aftertouch je već po noti; MPE zahtijeva samo per-channel
-  pitch/timbre rutiranje u `SynthEngine::handleEvent` (planirano za sljedeću fazu).
+* **MPE** (prekidač MPE u zaglavlju, donja zona): kanal 1 je master kanal (globalni bend, mod wheel, CC),
+  kanali 2–16 nose izraz po noti — **pitch bend po noti (±48 polutonova)**, **pritisak po noti** (isti put
+  kao aftertouch → After Brilliance / After Level / vibrato) i **timbre CC74** (±1,5 oktave na LPF).
+  Note-off otpušta samo notu na svom kanalu; CC74 sa member kanala ne pomjera globalni Brilliance.
 
 ## 5. Sistem parametara
 
-* 119 parametara: 35 globalnih + 2 × 42 po sloju (`u_` gornji, `l_` donji).
+* 120 parametara: 36 globalnih + 2 × 42 po sloju (`u_` gornji, `l_` donji).
 * Svaki parametar ima: stabilan ID (automatizacija/preseti), ime, opseg, default, **skew za sredinu**
   (npr. LPF 20 Hz–20 kHz sa 1 kHz na 12 h), korak, jedinicu, tekstualni prikaz i parser.
 * JUCE APVTS se gradi automatski (`AudioParameterFloat/Choice/Bool`), sa identičnom normalizacijom
@@ -170,6 +172,8 @@ Boje su uzorkovane direktno iz priložene fotografije (prosjek 5×5 piksela + kv
   svjetlom i baca oreol na panel (LAYER I/II, I ON / II ON, LEARN, preset dugmad).
 * **Crvena lampica** sa hromiranim prstenom = MIDI aktivnost; red od 16 krem ćelija = aktivni glasovi.
 * Tri veličine knobova: veliki (HPF, LPF, BRILLIANCE, RESONANCE, MASTER), srednji, mali.
+* **Animacija**: pokazivač knoba glatko klizi (~100 ms) do nove vrijednosti pri učitavanju preseta,
+  automatizaciji ili MIDI CC-u; direktno prevlačenje mišem nikad nema kašnjenja.
 * **Interakcija**: prevlačenje, točkić, **dupli klik = default**, **desni klik = numerički unos**
   ("1.2k", "350 ms", "−6 dB", "4'"), Ctrl/Cmd/Alt = fino podešavanje, hover prikazuje vrijednost,
   tooltip prikazuje puno ime. Nema fadera ni slidera.
@@ -178,7 +182,7 @@ Boje su uzorkovane direktno iz priložene fotografije (prosjek 5×5 piksela + kv
 
 ```
 ┌ rack uho ┬──────────────────────────── HEADER ────────────────────────────────────────┬ rack uho ┐
-│  šraf    │ OSHTRO emblem │ ◄ [ BRASS / FACTORY · Blade Brass ] ► SAVE REN DEL │ LEARN │ VOICES │ MIDI ● │
+│  šraf    │ OSHTRO emblem │ ◄ [ BRASS / FACTORY · Blade Brass ] ► SAVE REN DEL │ MPE │ LEARN │ VOICES │ MIDI ● │
 │          ├───────┬─────────────────── UPPER / LOWER LAYER (prikaz izabranog sloja) ─────────┤          │
 │  slot    │ LAYER │ OSCILLATOR (feet, tune, fine, drift, PW, PWM)  │ WAVE MIXER (7 talasa)        │  slot    │
 │          │ [ I ] │ FILTERS (HPF, RES H, LPF, RES L, KEY TRK)      │ FILTER ENVELOPE (IL AL A D S R AMT)│      │
@@ -194,14 +198,14 @@ Boje su uzorkovane direktno iz priložene fotografije (prosjek 5×5 piksela + kv
 Gornji dio prati signalni tok sloja s lijeva na desno i odozgo nadolje (izvor → filter → envelope →
 izražajnost); donji dio sadrži globalne module i izlaz. Sloj se bira krem dugmadima I/II — oba sloja
 imaju sopstvene knobove, a prikazan je jedan, pa panel nije pretrpan (spec. §6). Test provjerava da
-svaki od 119 parametara ima tačno jednu kontrolu i da se kontrole ne preklapaju.
+svaki od 120 parametara ima tačno jednu kontrolu i da se kontrole ne preklapaju.
 
 Pregled panela bez JUCE builda: `docs/PanelPreview.html` (interaktivno) i `docs/panel_preview.png`.
 Preview crta isti `LayoutSpec` istim algoritmima kao JUCE kod.
 
 ## 7. Preset sistem
 
-* 12 fabričkih preseta u 8 kategorija (Init, Brass, Strings, Pads, Leads, Bass, Keys, FX), ugrađeni u kod.
+* 31 fabrički preset u 8 kategorija (Init, Brass, Strings, Pads, Leads, Bass, Keys, FX), ugrađeni u kod.
 * Korisnički preseti: tekstualni `.oshtro` fajlovi u
   Windows `%APPDATA%\OSHTRO\Presets`, macOS `~/Library/Application Support/OSHTRO/Presets`,
   Linux `~/.config/OSHTRO/Presets`.
@@ -221,11 +225,12 @@ Preview crta isti `LayoutSpec` istim algoritmima kao JUCE kod.
 | alokacije na audio niti | sve u `prepare()`, rezervisani bafer događaja | test: 0 alokacija u 2000 blokova |
 | CPU sa 32 sloj-glasa | kontrolna stopa, preskakanje neaktivnih talasa i ugašenih slojeva | 8 % / 15 % / 33 % jednog jezgra (1x/2x/4x) |
 | latencija decimatora | 11,5 uzoraka pri 2x (0,24 ms) — fiksna; u ECO 1x nula | dokumentovano, test |
-| promjena Quality tokom sviranja | primjenjuje se na granici bloka, resetuje decimatore | moguć kratak klik — namjerno, rijetka radnja |
+| promjena Quality tokom sviranja | izlaz se utišava 4 ms, glasovi se rekonfigurišu u tišini, pa se vraća | bez klika |
 | CC iz audio niti → host | `setValueNotifyingHost` (uobičajena praksa u JUCE pluginima) | provjeriti u hostovima u fazi testiranja |
-| JUCE sloj nije kompajliran u ovoj sesiji | pisan za JUCE 8.0.4; jezgro testirano posebno | **prvi build mora potvrditi** |
+| kompajliranje JUCE sloja | v0.1 kompajliran na GitHub Actions (macOS/Windows/Linux), `auval` prošao | v1.0 izmjene još nisu kompajlirane |
 
 ## 9. Šta je u ovoj fazi namjerno izostavljeno
 
 Prema §12 specifikacije: nema instalacionih paketa, AU/VST3/AAX buildova ni platform-specifičnih
-optimizacija. MPE je arhitektonski pripremljen, ali nije aktiviran.
+optimizacija. MPE gornja zona (master kanal 16) i MPE konfiguracione poruke (RPN 6 / RPN 0) nisu
+podržane: koristi se donja zona sa fiksnim opsegom bend-a po noti od 48 polutonova.

@@ -151,6 +151,7 @@
         rrect(r.x, r.y, r.w, r.h, 5); g.fillStyle = 'rgba(0,0,0,0.14)'; g.fill();
         g.strokeStyle = rgba(P.engrave, 0.8); g.lineWidth = 1; g.stroke();
       }
+      if (!s.title) continue;   // untitled header switches (e.g. MPE)
       engravedTitle(s.title, r.x, r.y, r.w, 10);
       if (r.x + r.w < W - 40) {
         const x = r.x + r.w + 3;

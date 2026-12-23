@@ -151,7 +151,9 @@ void FrontPanel::addToggle (const layout::Control& c)
     jassert (idx >= 0);
     auto b = std::make_unique<BacklitButton> (juce::String (c.label), BacklitButton::Kind::Toggle);
     b->setBounds (toJuce (c.knob).expanded (BacklitButton::kHalo));
-    b->setTooltip (juce::String (parameterDefs()[(size_t) idx].name));
+    b->setTooltip (c.param == "mpe"
+                       ? juce::String ("MPE: per-note pitch bend (48 st), pressure and timbre (CC74) on channels 2-16; channel 1 = master")
+                       : juce::String (parameterDefs()[(size_t) idx].name));
     addAndMakeVisible (*b);
     buttonAttachments.push_back (std::make_unique<ButtonAttachment> (proc.getState(), juce::String (c.param), *b));
     toggles.push_back (std::move (b));
@@ -194,12 +196,12 @@ void FrontPanel::refreshLearnDecorations()
 }
 
 // -----------------------------------------------------------------------------------------------------------------------
-//  Periodic refresh (30 Hz)
+//  Periodic refresh (60 Hz)
 // -----------------------------------------------------------------------------------------------------------------------
 void FrontPanel::refresh()
 {
     const int activity = proc.getMidiActivity();
-    lampLevel = activity != lastMidiActivity ? 1.0f : lampLevel * 0.82f;
+    lampLevel = activity != lastMidiActivity ? 1.0f : lampLevel * 0.9f;   // 60 Hz refresh
     lastMidiActivity = activity;
     midiLamp.setBrightness (lampLevel);
 
@@ -217,6 +219,9 @@ void FrontPanel::refresh()
     if (anyArmed)
         for (auto& e : knobs)
             if (e.paramIndex == target) e.knob->repaint();   // pulsing ring
+
+    for (auto& e : knobs)
+        if (e.knob->isVisible()) e.knob->animate();
 
     refreshPresetDisplay();
 }
@@ -354,7 +359,7 @@ OshtroEditor::OshtroEditor (OshtroProcessor& p) : juce::AudioProcessorEditor (&p
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio (static_cast<double> (layout::kWidth) / static_cast<double> (layout::kHeight));
     setSize (layout::kWidth, layout::kHeight);
-    startTimerHz (30);
+    startTimerHz (60);
 }
 
 OshtroEditor::~OshtroEditor()

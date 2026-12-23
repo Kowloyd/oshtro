@@ -103,6 +103,8 @@ void Voice::start (int newNote, float newVelocity, float glideFromNote, bool leg
             const float poly = ctx.polyPressure != nullptr ? ctx.polyPressure[note & 127] : 0.0f;
             pressure = std::max (ctx.channelPressure, poly);
         }
+        mpeBend = 0.0f;
+        mpeTimbreOctaves = 0.0f;
     }
 
     active = true;
@@ -152,7 +154,21 @@ void Voice::controlTick (const ControlContext& ctx, int rampSamples)
 
     // ---- aftertouch (poly pressure wins over channel pressure when larger), ~10 ms smoothing
     const float poly = ctx.polyPressure != nullptr ? ctx.polyPressure[note & 127] : 0.0f;
-    const float targetPressure = std::max (ctx.channelPressure, poly);
+    float targetPressure = std::max (ctx.channelPressure, poly);
+
+    // ---- MPE: per-note bend / pressure / timbre from this voice's member channel
+    const bool memberChannel = ctx.mpe && channel >= 2 && channel <= 16 && ctx.mpeBendSemis != nullptr;
+    if (memberChannel)
+    {
+        mpeBend = ctx.mpeBendSemis[channel];
+        targetPressure = std::max (targetPressure, ctx.mpePressure[channel]);
+        mpeTimbreOctaves = (ctx.mpeTimbre[channel] - 0.5f) * 3.0f;   // CC74 64 = neutral, +-1.5 octaves
+    }
+    else
+    {
+        mpeBend = 0.0f;
+        mpeTimbreOctaves = 0.0f;
+    }
     pressure += (targetPressure - pressure) * (1.0f - std::exp (-1.0f / (0.010f * ctx.controlRate)));
 
     // ---- delayed LFO onset (CS-80 style vibrato delay)
@@ -180,7 +196,7 @@ void Voice::controlTickLayer (int l, const ControlContext& ctx, int rampSamples)
     // ---- pitch
     const float playedNote = ctx.glissando ? std::round (currentNote) : currentNote;
     const float vibratoSemis = lfo * (ctx.lfoPitchSemis + ctx.vibratoWheelSemis + pressure * ctx.vibratoPressureAmount);
-    const float semis = playedNote + lc.semitoneOffset + ctx.pitchBendSemis + pegValue * lc.pegSemitones + vibratoSemis
+    const float semis = playedNote + lc.semitoneOffset + ctx.pitchBendSemis + mpeBend + pegValue * lc.pegSemitones + vibratoSemis
                       + (driftCents + unisonCents) * 0.01f;
     const float dtTarget = std::min (0.45f, midiNoteToHz (semis) / ctx.oversampledRate);
 
@@ -189,7 +205,7 @@ void Voice::controlTickLayer (int l, const ControlContext& ctx, int rampSamples)
     const float kbdOct = keyRel < 0.0f ? ctx.kbdBrillLow * (-keyRel / 36.0f) * 2.0f
                                        : ctx.kbdBrillHigh * (keyRel / 36.0f) * 2.0f;
     const float commonOct = fegValue * lc.fegOctaves + lfo * ctx.lfoFilterOctaves + lc.keyTrack * keyRel / 12.0f;
-    const float lpfOct = commonOct + ctx.brillianceOctaves + kbdOct
+    const float lpfOct = commonOct + ctx.brillianceOctaves + kbdOct + mpeTimbreOctaves
                        + lc.velBrilliance * 3.0f * (velocity - 1.0f) + lc.atBrilliance * 3.0f * pressure;
     const float hpfOct = commonOct;
 

@@ -95,8 +95,11 @@ TEST_CASE ("Coverage", "Every parameter is connected to the DSP and audibly chan
         if (d.id == "voices") to = 1.0f;   // 2 probe notes: polyphony 1 forces stealing
         b.values[i] = to;
 
-        const auto ra = (d.id == "unison_detune") ? render (a, script, seconds) : ref;
-        const auto rb = render (b, script, seconds);
+        // MPE: a note on member channel 2 with a per-channel bend (MPE off: global bend, MPE on: per-note 48 st)
+        const std::vector<Perf> mpeScript { { 0.0, MidiEvent::noteOn (0, 60, 0.8f, 2) }, { 0.1, MidiEvent::pitchBend (0, 0.25f, 2) } };
+        const bool isMpe = d.id == "mpe";
+        const auto ra = isMpe ? render (a, mpeScript, seconds) : (d.id == "unison_detune") ? render (a, script, seconds) : ref;
+        const auto rb = render (b, isMpe ? mpeScript : script, seconds);
         const double diff = rmsDifference (ra.left, rb.left) + rmsDifference (ra.right, rb.right);
         const double rel = diff / refLevel;
         const double db = 20.0 * std::log10 (rel + 1e-12);

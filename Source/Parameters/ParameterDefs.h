@@ -73,7 +73,9 @@ enum class ParamUnit { None, Hz, Seconds, Semitones, Cents, Decibels, Percent, O
     X(GlideMode,     "glide_mode",    "Glide Mode",           "PERFORMANCE", Choice,       0.0f,  1.0f,    0.0f,    0.0f, 1.0f, None,      "PORTA|GLISS") \
     X(BendRange,     "bend_range",    "Bend Range",           "PERFORMANCE", Continuous,   0.0f, 24.0f,    2.0f,    0.0f, 1.0f, Semitones, "") \
     X(AtVibrato,     "at_vibrato",    "Aftertouch Vibrato",   "PERFORMANCE", Continuous,   0.0f,  1.0f,    0.0f,    0.0f, 0.0f, Percent,   "") \
-    X(MwVibrato,     "mw_vibrato",    "Mod Wheel Vibrato",    "PERFORMANCE", Continuous,   0.0f,  1.0f,    0.5f,    0.0f, 0.0f, Percent,   "")
+    X(MwVibrato,     "mw_vibrato",    "Mod Wheel Vibrato",    "PERFORMANCE", Continuous,   0.0f,  1.0f,    0.5f,    0.0f, 0.0f, Percent,   "") \
+    /* ---- MPE (MIDI Polyphonic Expression, lower zone: master channel 1, member channels 2-16) --------------------------- */ \
+    X(Mpe,           "mpe",           "MPE",                  "PERFORMANCE", Toggle,       0.0f,  1.0f,    0.0f,    0.0f, 1.0f, None,      "OFF|ON")
 
 #define OSHTRO_LAYER_PARAMS(X)                                                                                                    \
     /* ---- LAYER --------------------------------------------------------------------------------------------------------- */  \

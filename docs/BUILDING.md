@@ -50,6 +50,12 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build --target OSHTRO_VST3 OSHTRO_Standalone
 ```
 
+## Build preko GitHub Actions (bez ičega na svom računaru)
+
+Commitovi označeni sa `[skip ci]` ne pokreću build. Ručno pokretanje: GitHub → **Actions** → **build** →
+**Run workflow**. Rezultat su testovi na sva tri sistema, plugini za macOS (Universal), Windows i Linux,
+`auval` i `pluginval` validacija, a gotovi fajlovi su pod **Artifacts** na stranici builda.
+
 ## Opcije CMake-a
 
 | opcija | default | značenje |

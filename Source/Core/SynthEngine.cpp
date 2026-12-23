@@ -41,6 +41,9 @@ void SynthEngine::prepare (double newSampleRate, int maxBlockSize)
     paramSmoothCoeff = 1.0f - std::exp (-1.0f / (0.015f * controlRate));
 
     oversampling = 1 << std::clamp (static_cast<int> (std::lround (target[(size_t) gIndex (GP::Quality)])), 0, 2);
+    pendingOversampling = oversampling;
+    qualityGain = 1.0f;
+    qualityStep = 1.0f / (0.004f * sr);
     for (int i = 0; i < kPoolSize; ++i)
         voices[(size_t) i].prepare (sr, oversampling, i);
 
@@ -71,6 +74,9 @@ void SynthEngine::reset()
     dcL.reset(); dcR.reset();
     pitchBend = modWheel = modWheelTarget = channelPressure = 0.0f;
     polyPressure.fill (0.0f);
+    mpeBendSemis.fill (0.0f);
+    mpePressure.fill (0.0f);
+    mpeTimbre.fill (0.5f);
     sustainPedal = false;
     heldCount = 0;
     unisonCount = 0;
@@ -94,6 +100,7 @@ void SynthEngine::setParameters (const float* plainValues) noexcept
     for (int i = 0; i < kNumParams; ++i)
         target[(size_t) i] = defs[(size_t) i].snap (plainValues[i]);
 
+    const bool first = firstParameterUpdate;
     if (firstParameterUpdate)
     {
         smoothed = target;
@@ -101,13 +108,16 @@ void SynthEngine::setParameters (const float* plainValues) noexcept
         firstParameterUpdate = false;
     }
 
-    // Quality (oversampling) change: re-configure voices at a block boundary.
-    const int wanted = 1 << std::clamp (static_cast<int> (std::lround (target[(size_t) gIndex (GP::Quality)])), 0, 2);
-    if (wanted != oversampling)
-    {
-        oversampling = wanted;
-        for (auto& v : voices) v.setOversampling (oversampling);
-    }
+    // Quality (oversampling) change: before any audio it applies at once; while playing the output
+    // fades out (4 ms), the voices are re-configured at silence, and the output fades back in.
+    pendingOversampling = 1 << std::clamp (static_cast<int> (std::lround (target[(size_t) gIndex (GP::Quality)])), 0, 2);
+    if (first && pendingOversampling != oversampling) applyOversampling();
+}
+
+void SynthEngine::applyOversampling() noexcept
+{
+    oversampling = pendingOversampling;
+    for (auto& v : voices) v.setOversampling (oversampling);
 }
 
 // -----------------------------------------------------------------------------------------------------------------------
@@ -194,12 +204,15 @@ void SynthEngine::processSubBlock (float* left, float* right, int numSamples, co
 
     // ---- output stage
     masterGain.setTarget (g (GP::MasterVolume) <= -59.9f ? 0.0f : dbToGain (g (GP::MasterVolume)));
+    const bool switching = pendingOversampling != oversampling;
     for (int i = 0; i < numSamples; ++i)
     {
-        const float m = masterGain.next();
+        qualityGain = switching ? std::max (0.0f, qualityGain - qualityStep) : std::min (1.0f, qualityGain + qualityStep);
+        const float m = masterGain.next() * qualityGain;
         left[i]  = dcL.process (left[i]) * m;
         right[i] = dcR.process (right[i]) * m;
     }
+    if (switching && qualityGain <= 0.0f) applyOversampling();
 
     int count = 0;
     for (const auto& v : voices) count += v.isActive() ? 1 : 0;
@@ -269,6 +282,10 @@ void SynthEngine::buildContext() noexcept
     ctx.glissando = g (GP::GlideMode) > 0.5f;
     ctx.channelPressure = channelPressure;
     ctx.polyPressure = polyPressure.data();
+    ctx.mpe = g (GP::Mpe) > 0.5f;
+    ctx.mpeBendSemis = mpeBendSemis.data();
+    ctx.mpePressure = mpePressure.data();
+    ctx.mpeTimbre = mpeTimbre.data();
 
     // ---- layers
     const float detune = g (GP::LayerDetune);
@@ -355,19 +372,35 @@ void SynthEngine::buildContext() noexcept
 // -----------------------------------------------------------------------------------------------------------------------
 void SynthEngine::handleEvent (const MidiEvent& e) noexcept
 {
+    // MPE lower zone: channel 1 is the master channel, 2..16 carry per-note expression
+    const bool member = mpeOn() && e.channel >= 2 && e.channel <= 16;
+    const size_t ch = static_cast<size_t> (std::clamp (e.channel, 0, 16));
+
     switch (e.type)
     {
         case MidiEvent::Type::NoteOn:
-            if (e.value <= 0.0f) noteOff (e.data1);
-            else noteOn (e.data1, e.value);
+            if (e.value <= 0.0f) noteOff (e.data1, e.channel);
+            else noteOn (e.data1, e.value, e.channel);
             break;
-        case MidiEvent::Type::NoteOff:         noteOff (e.data1); break;
-        case MidiEvent::Type::PitchBend:       pitchBend = std::clamp (e.value, -1.0f, 1.0f); break;
-        case MidiEvent::Type::ChannelPressure: channelPressure = std::clamp (e.value, 0.0f, 1.0f); break;
+        case MidiEvent::Type::NoteOff:         noteOff (e.data1, e.channel); break;
+        case MidiEvent::Type::PitchBend:
+            if (member) mpeBendSemis[ch] = std::clamp (e.value, -1.0f, 1.0f) * kMpeBendRange;
+            else pitchBend = std::clamp (e.value, -1.0f, 1.0f);
+            break;
+        case MidiEvent::Type::ChannelPressure:
+            if (member) mpePressure[ch] = std::clamp (e.value, 0.0f, 1.0f);
+            else channelPressure = std::clamp (e.value, 0.0f, 1.0f);
+            break;
         case MidiEvent::Type::PolyPressure:    polyPressure[(size_t) (e.data1 & 127)] = std::clamp (e.value, 0.0f, 1.0f); break;
         case MidiEvent::Type::AllNotesOff:     allNotesOff(); break;
         case MidiEvent::Type::AllSoundOff:     allSoundOff(); break;
         case MidiEvent::Type::Controller:
+            if (member)
+            {
+                // member channels: CC74 is the per-note timbre (MPE "slide"); other member CCs are ignored
+                if (e.data1 == 74) mpeTimbre[ch] = std::clamp (e.value, 0.0f, 1.0f);
+                break;
+            }
             switch (e.data1)
             {
                 case 1:  modWheelTarget = std::clamp (e.value, 0.0f, 1.0f); break;
@@ -468,9 +501,11 @@ void SynthEngine::releaseVoice (Voice& v) noexcept
     else v.release();
 }
 
-void SynthEngine::noteOn (int note, float velocity) noexcept
+void SynthEngine::noteOn (int note, float velocity, int channel) noexcept
 {
     note = std::clamp (note, 0, 127);
+    noteChannel = std::clamp (channel, 1, 16);
+    heldChannel[(size_t) note] = noteChannel;
     const bool phraseStart = heldCount == 0;
     pushHeld (note);
     heldVelocity[(size_t) note] = velocity;
@@ -508,8 +543,9 @@ void SynthEngine::startPolyNote (int note, float velocity) noexcept
 
     // retrigger a voice that is still sounding this very note (avoids doubled notes)
     for (auto& v : voices)
-        if (v.isActive() && ! v.isStealing() && v.getNote() == note)
+        if (v.isActive() && ! v.isStealing() && v.getNote() == note && (! mpeOn() || v.getChannel() == noteChannel))
         {
+            v.setChannel (noteChannel);
             v.start (note, velocity, lastNote, false, 0.0f, 0.0f, ctx, ticks, ++ageCounter);
             return;
         }
@@ -529,6 +565,7 @@ void SynthEngine::startPolyNote (int note, float velocity) noexcept
             if (voices[(size_t) i].getLevel() < lowest) { lowest = voices[(size_t) i].getLevel(); idx = i; }
         voices[(size_t) idx].reset();
     }
+    voices[(size_t) idx].setChannel (noteChannel);
     voices[(size_t) idx].start (note, velocity, lastNote, false, 0.0f, 0.0f, ctx, ticks, ++ageCounter);
 }
 
@@ -538,12 +575,14 @@ void SynthEngine::startMonoNote (int note, float velocity, bool legato) noexcept
     if (monoVoice >= 0 && voices[(size_t) monoVoice].isActive() && ! voices[(size_t) monoVoice].isStealing())
     {
         auto& v = voices[(size_t) monoVoice];
+        v.setChannel (noteChannel);
         v.start (note, velocity, lastNote, legato && v.gate, 0.0f, 0.0f, ctx, ticks, ++ageCounter);
         return;
     }
     int idx = findFreeVoice();
     if (idx < 0) { idx = 0; voices[0].reset(); }
     monoVoice = idx;
+    voices[(size_t) idx].setChannel (noteChannel);
     voices[(size_t) idx].start (note, velocity, lastNote, false, 0.0f, 0.0f, ctx, ticks, ++ageCounter);
 }
 
@@ -564,6 +603,7 @@ void SynthEngine::startUnisonNotes (int note, float velocity, bool legato) noexc
         {
             auto& v = voices[(size_t) unisonGroup[(size_t) i]];
             const float pos = n > 1 ? (static_cast<float> (i) / static_cast<float> (n - 1)) * 2.0f - 1.0f : 0.0f;
+            v.setChannel (noteChannel);
             v.start (note, velocity, lastNote, legato && v.gate, pos * spread, pos * 0.6f, ctx, ticks, ++ageCounter);
         }
         return;
@@ -577,14 +617,16 @@ void SynthEngine::startUnisonNotes (int note, float velocity, bool legato) noexc
         int idx = findFreeVoice();
         if (idx < 0) break;
         const float pos = n > 1 ? (static_cast<float> (i) / static_cast<float> (n - 1)) * 2.0f - 1.0f : 0.0f;
+        voices[(size_t) idx].setChannel (noteChannel);
         voices[(size_t) idx].start (note, velocity, lastNote, false, pos * spread, pos * 0.6f, ctx, ticks, ++ageCounter);
         unisonGroup[(size_t) unisonCount++] = idx;
     }
 }
 
-void SynthEngine::noteOff (int note) noexcept
+void SynthEngine::noteOff (int note, int channel) noexcept
 {
     note = std::clamp (note, 0, 127);
+    const bool matchChannel = mpeOn() && channel > 0;
     const int previousTop = heldCount > 0 ? heldStack[(size_t) heldCount - 1] : -1;
     removeHeld (note);
 
@@ -592,7 +634,8 @@ void SynthEngine::noteOff (int note) noexcept
     if (mode == VoiceMode::Poly)
     {
         for (auto& v : voices)
-            if (v.isActive() && v.gate && v.getNote() == note && ! v.isStealing())
+            if (v.isActive() && v.gate && v.getNote() == note && ! v.isStealing()
+                && (! matchChannel || v.getChannel() == channel))
                 releaseVoice (v);
         return;
     }
@@ -607,7 +650,11 @@ void SynthEngine::noteOff (int note) noexcept
         if (mode == VoiceMode::Mono && monoVoice >= 0)
         {
             auto& v = voices[(size_t) monoVoice];
-            if (v.isActive()) v.start (back, heldVelocity[(size_t) back], lastNote, true, 0.0f, 0.0f, ctx, ticks, ++ageCounter);
+            if (v.isActive())
+            {
+                v.setChannel (heldChannel[(size_t) back]);
+                v.start (back, heldVelocity[(size_t) back], lastNote, true, 0.0f, 0.0f, ctx, ticks, ++ageCounter);
+            }
         }
         else if (mode == VoiceMode::Unison)
         {
@@ -617,7 +664,11 @@ void SynthEngine::noteOff (int note) noexcept
             {
                 auto& v = voices[(size_t) unisonGroup[(size_t) i]];
                 const float pos = n > 1 ? (static_cast<float> (i) / static_cast<float> (n - 1)) * 2.0f - 1.0f : 0.0f;
-                if (v.isActive()) v.start (back, heldVelocity[(size_t) back], lastNote, true, pos * spread, pos * 0.6f, ctx, ticks, ++ageCounter);
+                if (v.isActive())
+                {
+                    v.setChannel (heldChannel[(size_t) back]);
+                    v.start (back, heldVelocity[(size_t) back], lastNote, true, pos * spread, pos * 0.6f, ctx, ticks, ++ageCounter);
+                }
             }
         }
         lastNote = static_cast<float> (back);

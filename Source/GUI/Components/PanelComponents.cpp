@@ -197,6 +197,7 @@ void PanelBackground::paint (juce::Graphics& g)
             g.setColour (panelLight.withAlpha (0.5f));
             g.drawRoundedRectangle (r.translated (0.0f, 1.0f), 5.0f, 0.6f);
         }
+        if (s.title.empty()) continue;   // untitled header switches (e.g. MPE)
         drawEngravedTitle (g, s.title, r.withHeight (16.0f), 10.0f);
 
         // faint engraved divider on the right edge of each section (except row ends)

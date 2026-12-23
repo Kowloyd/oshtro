@@ -111,10 +111,25 @@ Layout build()
     // ---- header
     L.header      = { left, 8, right - left, 58 };
     L.brandPlate  = { left + 4, 12, 250, 50 };
-    L.presetBar   = { 330, 18, 470, 38 };
-    L.learnButton = { 830, 22, 62, 30 };
-    L.voiceMeter  = { 910, 20, 96, 34 };
+    L.presetBar   = { 316, 18, 460, 38 };
+    L.learnButton = { 848, 22, 56, 30 };
+    L.voiceMeter  = { 914, 20, 94, 34 };
     L.midiLamp    = { 1022, 25, 24, 24 };
+
+    // ---- MPE switch in the header (untitled section: a single toggle)
+    {
+        Section s;
+        s.title = "";
+        s.bounds = { 784, 18, 58, 38 };
+        Control c;
+        c.param = "mpe";
+        c.type = ControlType::ToggleButton;
+        c.label = "MPE";
+        c.bounds = s.bounds;
+        c.knob = { 788, 22, 50, 30 };
+        s.controls.push_back (c);
+        L.sections.push_back (s);
+    }
 
     // ---- layer selector column (navigation + layer ON switches)
     L.layerColumn = { left, 74, 88, 372 };

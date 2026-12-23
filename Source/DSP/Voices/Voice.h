@@ -66,6 +66,11 @@ struct ControlContext
     bool glissando = false;
     float channelPressure = 0.0f;
     const float* polyPressure = nullptr;   // 128 entries
+    // MPE (lower zone): per member-channel expression, arrays indexed by MIDI channel 0..16
+    bool mpe = false;
+    const float* mpeBendSemis = nullptr;   // per-note pitch bend in semitones
+    const float* mpePressure = nullptr;    // per-note pressure 0..1
+    const float* mpeTimbre = nullptr;      // per-note CC74 0..1 (0.5 = neutral)
 };
 
 class Voice
@@ -92,6 +97,9 @@ public:
     bool isReleasing() const noexcept { return active && ! gate; }
     bool isStealing() const noexcept { return stealing; }
     int getNote() const noexcept { return note; }
+    /** MIDI channel the note arrived on (MPE member channel). */
+    void setChannel (int ch) noexcept { channel = ch; }
+    int getChannel() const noexcept { return channel; }
     float getTargetNote() const noexcept { return targetNote; }
     unsigned long long getAge() const noexcept { return age; }
     float getLevel() const noexcept;
@@ -131,6 +139,8 @@ private:
     bool stealing = false;
     float stealGain = 1.0f, stealStep = 0.0f;
     int note = 60;
+    int channel = 1;
+    float mpeBend = 0.0f, mpeTimbreOctaves = 0.0f;
     float velocity = 1.0f;
     float currentNote = 60.0f, targetNote = 60.0f;
     float pressure = 0.0f;

@@ -138,25 +138,28 @@ void OshtroProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     // ---- MIDI -> engine events (no allocation: capacity reserved in the constructor)
     events.clear();
     auto push = [this] (const MidiEvent& e) { if (events.size() < events.capacity()) events.push_back (e); };
+    const bool mpe = plainBlock[(size_t) gIndex (GP::Mpe)] > 0.5f;
     int activity = 0;
 
     for (const auto meta : midi)
     {
         const auto& m = meta.getMessage();
         const int pos = juce::jlimit (0, numSamples - 1, meta.samplePosition);
+        const int ch = m.getChannel();
 
-        if (m.isNoteOn())                { push (MidiEvent::noteOn (pos, m.getNoteNumber(), m.getFloatVelocity())); ++activity; }
-        else if (m.isNoteOff())          { push (MidiEvent::noteOff (pos, m.getNoteNumber())); }
-        else if (m.isPitchWheel())       push (MidiEvent::pitchBend (pos, juce::jlimit (-1.0f, 1.0f, static_cast<float> (m.getPitchWheelValue() - 8192) / 8191.0f)));
-        else if (m.isChannelPressure())  push (MidiEvent::pressure (pos, static_cast<float> (m.getChannelPressureValue()) / 127.0f));
-        else if (m.isAftertouch())       push (MidiEvent::polyPressure (pos, m.getNoteNumber(), static_cast<float> (m.getAfterTouchValue()) / 127.0f));
-        else if (m.isAllSoundOff())      push ({ MidiEvent::Type::AllSoundOff, pos, 0, 0.0f, m.getChannel() });
-        else if (m.isAllNotesOff())      push ({ MidiEvent::Type::AllNotesOff, pos, 0, 0.0f, m.getChannel() });
+        if (m.isNoteOn())                { push (MidiEvent::noteOn (pos, m.getNoteNumber(), m.getFloatVelocity(), ch)); ++activity; }
+        else if (m.isNoteOff())          { push (MidiEvent::noteOff (pos, m.getNoteNumber(), ch)); }
+        else if (m.isPitchWheel())       push (MidiEvent::pitchBend (pos, juce::jlimit (-1.0f, 1.0f, static_cast<float> (m.getPitchWheelValue() - 8192) / 8191.0f), ch));
+        else if (m.isChannelPressure())  push (MidiEvent::pressure (pos, static_cast<float> (m.getChannelPressureValue()) / 127.0f, ch));
+        else if (m.isAftertouch())       push (MidiEvent::polyPressure (pos, m.getNoteNumber(), static_cast<float> (m.getAfterTouchValue()) / 127.0f, ch));
+        else if (m.isAllSoundOff())      push ({ MidiEvent::Type::AllSoundOff, pos, 0, 0.0f, ch });
+        else if (m.isAllNotesOff())      push ({ MidiEvent::Type::AllNotesOff, pos, 0, 0.0f, ch });
         else if (m.isController())
         {
             const int cc = m.getControllerNumber();
             const float value = static_cast<float> (m.getControllerValue()) / 127.0f;
-            const int p = midiMap.handleController (cc);
+            // MPE member channels carry per-note expression (CC74 timbre): never drive global parameters
+            const int p = (mpe && ch >= 2) ? -1 : midiMap.handleController (cc);
             if (p >= 0)
             {
                 // mapped (or just learned) CC: update the host-visible parameter and use the value in this very block
@@ -165,7 +168,7 @@ void OshtroProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
                 auto* param = parameters[(size_t) p];
                 param->setValueNotifyingHost (param->convertTo0to1 (plain));
             }
-            push (MidiEvent::controller (pos, cc, value));
+            push (MidiEvent::controller (pos, cc, value, ch));
             ++activity;
         }
     }

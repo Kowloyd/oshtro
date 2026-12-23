@@ -26,14 +26,14 @@ struct MidiEvent
     int sampleOffset = 0;   // position inside the current block
     int data1 = 0;
     float value = 0.0f;
-    int channel = 1;        // kept for future MPE (per-channel expression)
+    int channel = 1;        // MIDI channel 1..16 (MPE: 1 = master, 2..16 = member channels)
 
-    static MidiEvent noteOn (int offset, int note, float velocity) { return { Type::NoteOn, offset, note, velocity, 1 }; }
-    static MidiEvent noteOff (int offset, int note) { return { Type::NoteOff, offset, note, 0.0f, 1 }; }
-    static MidiEvent pitchBend (int offset, float v) { return { Type::PitchBend, offset, 0, v, 1 }; }
-    static MidiEvent pressure (int offset, float v) { return { Type::ChannelPressure, offset, 0, v, 1 }; }
-    static MidiEvent polyPressure (int offset, int note, float v) { return { Type::PolyPressure, offset, note, v, 1 }; }
-    static MidiEvent controller (int offset, int cc, float v) { return { Type::Controller, offset, cc, v, 1 }; }
+    static MidiEvent noteOn (int offset, int note, float velocity, int ch = 1) { return { Type::NoteOn, offset, note, velocity, ch }; }
+    static MidiEvent noteOff (int offset, int note, int ch = 1) { return { Type::NoteOff, offset, note, 0.0f, ch }; }
+    static MidiEvent pitchBend (int offset, float v, int ch = 1) { return { Type::PitchBend, offset, 0, v, ch }; }
+    static MidiEvent pressure (int offset, float v, int ch = 1) { return { Type::ChannelPressure, offset, 0, v, ch }; }
+    static MidiEvent polyPressure (int offset, int note, float v, int ch = 1) { return { Type::PolyPressure, offset, note, v, ch }; }
+    static MidiEvent controller (int offset, int cc, float v, int ch = 1) { return { Type::Controller, offset, cc, v, ch }; }
 };
 
 } // namespace oshtro

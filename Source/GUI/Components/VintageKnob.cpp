@@ -77,6 +77,25 @@ float VintageKnob::angleForProportion (float proportion) const noexcept
     return startAngle + juce::jlimit (0.0f, 1.0f, proportion) * (endAngle - startAngle);
 }
 
+void VintageKnob::valueChanged()
+{
+    const float target = static_cast<float> (valueToProportionOfLength (getValue()));
+    if (shownProportion < 0.0f || isMouseButtonDown() || valueEditor != nullptr)
+        shownProportion = target;   // the hand on the knob is never delayed
+    repaint();
+}
+
+void VintageKnob::animate()
+{
+    const float target = static_cast<float> (valueToProportionOfLength (getValue()));
+    if (shownProportion < 0.0f) { shownProportion = target; repaint(); return; }
+    const float diff = target - shownProportion;
+    if (diff == 0.0f) return;
+    if (std::abs (diff) < 0.0005f) shownProportion = target;
+    else shownProportion += diff * 0.3f;   // ~100 ms ease-out at 60 Hz
+    repaint();
+}
+
 juce::String VintageKnob::getTextFromValue (double value)
 {
     return formatValue (def, static_cast<float> (value));
@@ -153,7 +172,8 @@ void VintageKnob::commitValueEditor()
 void VintageKnob::paint (juce::Graphics& g)
 {
     const auto body = (knobArea.isEmpty() ? getLocalBounds().withTrimmedBottom (16).reduced (12) : knobArea).toFloat();
-    const float proportion = static_cast<float> (valueToProportionOfLength (getValue()));
+    const float proportion = shownProportion >= 0.0f ? shownProportion
+                                                     : static_cast<float> (valueToProportionOfLength (getValue()));
     const float angle = angleForProportion (proportion);
 
     drawScale (g, body);

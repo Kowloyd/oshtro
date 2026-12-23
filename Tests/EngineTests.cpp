@@ -262,6 +262,48 @@ TEST_CASE ("MIDI", "Sample-accurate note start, velocity, aftertouch, mod wheel"
     CHECK (vib > 15.0 && still < 2.0, "mod wheel vibrato: pitch swing %.1f Hz (wheel down: %.1f Hz)", vib, still);
 }
 
+TEST_CASE ("MIDI", "MPE: per-note pitch bend, pressure and timbre on member channels")
+{
+    Patch p = sinePatch();
+    p.set ("bend_range", 2).set ("mpe", 1);
+    // two notes on member channels 2 and 3; only channel 3 is bent (+0.25 x 48 st = +12 st)
+    const std::vector<Perf> perf { { 0.0, MidiEvent::noteOn (0, 57, 1.0f, 2) }, { 0.0, MidiEvent::noteOn (0, 64, 1.0f, 3) },
+                                   { 0.05, MidiEvent::pitchBend (0, 0.25f, 3) } };
+    const auto x = render (p, perf, 0.8).mono();
+    const double low = toneMagnitude (x, 220.0, 48000.0, 9600, 16384);              // A3 on ch 2, unbent
+    const double bent = toneMagnitude (x, 659.255, 48000.0, 9600, 16384);           // E4 + 12 st = E5
+    const double unbentE4 = toneMagnitude (x, 329.628, 48000.0, 9600, 16384);
+    CHECK (low > 0.05 && bent > 0.05 && unbentE4 < low * 0.05,
+           "ch 2 note stays at 220 Hz (%.3f), ch 3 note bent to E5 659 Hz (%.3f), E4 residue %.4f", low, bent, unbentE4);
+
+    // MPE off: the same bend is global and uses the 2-semitone bend range
+    Patch off = p; off.set ("mpe", 0);
+    const auto y = render (off, perf, 0.8).mono();
+    const double lowShifted = toneMagnitude (y, 220.0 * std::pow (2.0, 0.5 / 12.0), 48000.0, 9600, 16384);
+    CHECK (lowShifted > 0.05, "MPE off: channel-3 bend moves every note by +0.5 st (A3 -> %.1f Hz, level %.3f)",
+           220.0 * std::pow (2.0, 0.5 / 12.0), lowShifted);
+
+    // per-note timbre (CC74) brightens only its own note
+    Patch saw = sawPatch(); saw.set ("mpe", 1).set ("u_lpf_cutoff", 500);
+    const std::vector<Perf> dark { { 0.0, MidiEvent::noteOn (0, 48, 1.0f, 2) } };
+    std::vector<Perf> bright = dark;
+    bright.push_back ({ 0.0, MidiEvent::controller (0, 74, 1.0f, 2) });
+    const double cDark = spectralCentroid (render (saw, dark, 0.4).mono(), 48000, 9600, 8192);
+    const double cBright = spectralCentroid (render (saw, bright, 0.4).mono(), 48000, 9600, 8192);
+    CHECK (cBright > cDark * 1.25, "member-channel CC74: centroid %.0f Hz -> %.0f Hz", cDark, cBright);
+
+    // note-off only releases the note on its own channel
+    auto engine = std::make_unique<SynthEngine>();
+    engine->setParameters (p.values.data());
+    engine->prepare (48000.0, 256);
+    std::vector<MidiEvent> ev { MidiEvent::noteOn (0, 60, 1.0f, 2), MidiEvent::noteOn (0, 60, 1.0f, 3), MidiEvent::noteOff (10, 60, 2) };
+    std::vector<float> l (256), r (256);
+    engine->process (l.data(), r.data(), 256, ev.data(), static_cast<int> (ev.size()));
+    int held = 0;
+    for (int i = 0; i < SynthEngine::kPoolSize; ++i) held += (engine->getVoice (i).isActive() && engine->getVoice (i).gate) ? 1 : 0;
+    CHECK (held == 1, "same note on channels 2 and 3, note-off on ch 2: %d voice still held", held);
+}
+
 TEST_CASE ("Performance", "Glide (portamento + glissando) and mono legato")
 {
     Patch p = sinePatch();
